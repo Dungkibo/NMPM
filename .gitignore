@@ -1,0 +1,23 @@
+# Dependencies & caches
+node_modules/
+.npm-cache/
+
+# Secrets & local environment
+.env
+.env.local
+.env.*.local
+
+# Local runtime data, databases, models & build artifacts
+data/
+dist/
+runtime/
+
+# Raw unedited voice recording (final edited demo video is tracked)
+demo/Voice.m4a
+# Duplicate root PDF while open in local viewer (canonical copy is in docs/report/)
+/Do_an_cuoi_ky_Trinh_chieu_tuong_tac_AI.pdf
+
+# OS & editor artifacts
+*.log
+.DS_Store
+Thumbs.db

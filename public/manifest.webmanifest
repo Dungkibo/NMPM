@@ -1,0 +1,19 @@
+{
+  "name": "Lớp Học Live · Nền tảng trình chiếu tương tác",
+  "short_name": "Lớp Học Live",
+  "description": "Trình chiếu bài giảng tương tác, điểm danh QR xoay vòng, quiz trực tiếp và trợ lý AI cho trường học.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#1d4ed8",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

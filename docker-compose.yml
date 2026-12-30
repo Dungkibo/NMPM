@@ -1,0 +1,44 @@
+services:
+  nmpm:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    env_file:
+      - .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      DATABASE_PATH: /app/data/classroom.sqlite
+      TRUST_PROXY: "1"
+      REDIS_URL: redis://redis:6379
+      MEDIA_STORAGE: s3
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: nmpm-media
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-nmpmadmin}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-change-me-in-production}
+    volumes:
+      - nmpm_data:/app/data
+    depends_on:
+      - redis
+      - minio
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-nmpmadmin}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:-change-me-in-production}
+    volumes:
+      - minio_data:/data
+
+volumes:
+  nmpm_data:
+  minio_data:
