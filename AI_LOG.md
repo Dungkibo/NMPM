@@ -12,7 +12,7 @@ Tài liệu này ghi nhận minh bạch quá trình sử dụng công cụ AI h�
 | Tác giả / Người duyệt | Thanh Dung |
 | Công cụ AI sử dụng | Google Antigravity (hỗ trợ phân tích mã nguồn, thiết kế kiến trúc, sinh mã, viết kiểm thử hồi quy và tự động hóa quay demo) |
 | Ngôn ngữ & Nền tảng | Node.js `>=24` (ESM, `node:sqlite`, `node:http`, `node:test`), Vanilla HTML/CSS/JS, Docker Compose |
-| Trạng thái kiểm thử tự động | **33/33** ca kiểm thử đạt (`npm test`) · Benchmark tải **150** sinh viên đồng thời (`npm run benchmark`, 0 lỗi) |
+| Trạng thái kiểm thử tự động | **37/37** ca kiểm thử đạt (`npm test`) · Benchmark tải **150** sinh viên đồng thời (`npm run benchmark`, 0 lỗi) |
 
 ---
 
@@ -77,6 +77,13 @@ Tác giả kiểm thử toàn diện hệ thống và báo cáo 4 lỗi thực t
 - **Quy trình phối hợp Human-in-the-loop:**
   - Tác giả tự biên tập rút gọn kịch bản ([demo/NMPM-Voice-Script-Nam.txt](demo/NMPM-Voice-Script-Nam.txt)) và trực tiếp thu âm giọng thật.
   - AI hỗ trợ lọc nhiễu/cân âm lượng (`-16 LUFS`), tự động quay đồng bộ song song 2 màn hình (**Giảng viên/Máy chiếu** + **Điện thoại Android Sinh viên**) bằng Playwright + FFmpeg, căn chỉnh khớp nhịp thao tác theo phản hồi thực tế của tác giả (như điều chỉnh mốc `01:40` và lùi thao tác *Bắt đầu phiên* `+2 giây`), xuất bản chính thức tại [demo/NMPM-Full-Feature-Demo.mp4](demo/NMPM-Full-Feature-Demo.mp4).
+
+### Mốc 7 — Module đọc/tạo/chỉnh sửa `.pptx` cơ bản & Tích hợp vào Studio
+- **Yêu cầu tác giả:** Xây dựng module độc lập chỉ đọc, tạo và chỉnh sửa tệp `.pptx` cơ bản rồi tích hợp trực tiếp vào trình soạn bài cạnh **Nhập PDF** và **Tạo với AI**.
+- **AI hỗ trợ:**
+  - Viết [src/pptx-basic.js](src/pptx-basic.js) tự đóng gói ZIP Deflate/CRC-32 + chuẩn OpenXML 16:9 (hỗ trợ bố cục `title`/`content`, gạch đầu dòng và `notesSlides` ghi chú thuyết trình) không cần thêm thư viện ngoài.
+  - Tích hợp endpoint `GET /api/decks/:id/pptx` (có kiểm tra quyền sở hữu tài khoản), bảo toàn ghi chú khi `POST /api/import/pptx` và thêm nút **Xuất PowerPoint (.pptx)** trong menu **Công cụ soạn bài** ([public/app.js](public/app.js)).
+- **Kiểm chứng:** Bổ sung 4 ca kiểm thử đơn vị & tích hợp HTTP trong [test/pptx-basic.test.js](test/pptx-basic.test.js) (tổng **37/37** đạt).
 
 ---
 

@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import QRCode from 'qrcode';
 import { importPptx, mediaType } from './authoring.js';
+import { createPptxBuffer, readPptxBuffer } from './pptx-basic.js';
 import { createAiSettings } from './ai-settings.js';
 import { createPortableLlama } from './llama-portable.js';
 import { createClassroom } from './classroom.js';
@@ -824,6 +825,30 @@ export async function createApp({
       if (method === 'GET') return json(res, classroom.getDeck(deckMatch[1], id));
       if (method === 'PUT') return json(res, classroom.saveDeck(deckMatch[1], await readJson(req), id));
     }
+    const deckPptxMatch = pathname.match(/^\/api\/decks\/([a-z0-9-]+)\/pptx$/);
+    if (deckPptxMatch && method === 'GET') {
+      const teacher = requireHost(req);
+      const deck = classroom.getDeck(deckPptxMatch[1], teacher.id);
+      const buffer = createPptxBuffer({
+        title: deck.title,
+        author: teacher.name ?? '',
+        slides: deck.slides.map(({ layout, title, body, notes }) => ({
+          layout: layout === 'title' ? 'title' : 'content',
+          title,
+          body,
+          notes
+        }))
+      });
+      const safeName = (deck.title || 'bai-giang')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'bai-giang';
+      res.writeHead(200, {
+        'Content-Type': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        'Content-Disposition': `attachment; filename="${safeName}.pptx"`,
+        'Content-Length': buffer.length
+      });
+      return res.end(buffer);
+    }
     if (pathname === '/api/quiz-library' && method === 'POST') {
       const { id } = requireHost(req);
       const data = await readJson(req);
@@ -845,6 +870,16 @@ export async function createApp({
           return id;
         }
       });
+      try {
+        const basic = await readPptxBuffer(buffer);
+        for (let i = 0; i < slides.length && i < basic.slides.length; i++) {
+          if (!slides[i].notes && basic.slides[i].notes) {
+            slides[i].notes = basic.slides[i].notes.slice(0, 3000);
+          }
+        }
+      } catch {
+        // Giữ nguyên kết quả importPptx khi tệp không có phần ghi chú chuẩn.
+      }
       if (res.destroyed) return;
       const disconnect = new AbortController();
       const cancel = () => disconnect.abort();

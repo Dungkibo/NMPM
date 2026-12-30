@@ -11,7 +11,7 @@
 
 ### 1. Soạn bài giảng & Trợ lý AI
 - **Nhập PDF giữ nguyên 100% bố cục gốc ngoại tuyến:** Xử lý trực tiếp trên trình duyệt bằng `pdfjs-dist` cục bộ, không cần cài PowerPoint hay LibreOffice.
-- **Nhập PowerPoint (`.pptx`):** Trích xuất văn bản, ảnh, biểu đồ dạng chỉnh sửa (và tự tận dụng LibreOffice nếu máy có sẵn).
+- **Nhập & Xuất PowerPoint (`.pptx`) cơ bản:** Đọc văn bản, ghi chú thuyết trình, ảnh, biểu đồ để chỉnh sửa trực tiếp trong Studio và xuất lại thành tệp `.pptx` chuẩn OpenXML 16:9 bằng module `src/pptx-basic.js` ngay trong menu **Công cụ soạn bài** (bên cạnh **Nhập PDF** và **Tạo với AI**).
 - **Công thức toán học LaTeX ngoại tuyến:** Hiển thị sắc nét bằng `KaTeX` phục vụ cục bộ, tuân thủ CSP chặt.
 - **Trợ lý AI linh hoạt (Local & Cloud):** Tạo bài giảng nháp, biên tập nội dung slide, tự sinh câu hỏi trắc nghiệm bám sát slide nguồn và **AI tóm tắt phản hồi lớp** sau buổi học. Hỗ trợ chạy cục bộ (`llama.cpp portable`, `Ollama`) lẫn API đám mây (`OpenAI`, `OpenRouter`, `Ollama Cloud`). Mọi câu hỏi AI sinh ra luôn ở trạng thái **Bản nháp · Chờ giảng viên duyệt**.
 
@@ -49,7 +49,7 @@ Mở [http://127.0.0.1:3000](http://127.0.0.1:3000), đăng ký tài khoản qu�
 Các lệnh hữu ích:
 - `npm run dev` — Chạy chế độ tự tải lại khi sửa mã.
 - `npm run lan` (hoặc bấm đúp `Mo-NMPM.cmd` trên Windows) — Tự chọn IP LAN để sinh viên dùng điện thoại cùng Wi-Fi quét QR.
-- `npm test` — Chạy toàn bộ bộ kiểm thử tự động (**33/33** ca kiểm thử).
+- `npm test` — Chạy toàn bộ bộ kiểm thử tự động (**37/37** ca kiểm thử).
 - `npm run benchmark` — Chạy kiểm thử tải đồng thời (mặc định 150 sinh viên/phòng).
 
 ### Cách 2 — Chạy bằng Docker Compose (Node.js + Redis + MinIO)
@@ -101,6 +101,7 @@ NMPM/
 │   ├── quiz-rounds.js          # Vòng đời quiz (đơn & nhiều đáp án), ngân hàng câu hỏi
 │   ├── activities.js           # Q&A, giơ tay, phòng chờ, hoạt động nhóm, nét vẽ, phiếu cuối buổi
 │   ├── authoring.js            # Nhập PPTX & chuẩn hóa bản nháp AI
+│   ├── pptx-basic.js           # Đọc, tạo mới, chỉnh sửa và xuất tệp .pptx cơ bản (OpenXML 16:9)
 │   ├── ai-client.js            # Client JSON AI (llama.cpp, Ollama, OpenAI, OpenRouter)
 │   ├── ai-settings.js          # Hồ sơ cấu hình AI theo từng giảng viên
 │   ├── llama-portable.js       # Quản lý vòng đời llama.cpp portable & tải model GGUF
@@ -122,7 +123,7 @@ NMPM/
 │   ├── ai-panel.js             # Hộp thoại cài đặt nguồn AI
 │   ├── styles.css              # Hệ thống thiết kế thương mại giáo dục responsive
 │   └── manifest.webmanifest, sw.js, icon.svg  # Tài nguyên PWA
-├── test/                       # 11 bộ kiểm thử tự động (33/33 ca đạt)
+├── test/                       # 12 bộ kiểm thử tự động (37/37 ca đạt)
 ├── scripts/                    # Launcher LAN/Windows, đóng gói ZIP & load-test 150 SV
 ├── demo/                       # Video demo chính thức & kịch bản thuyết minh
 ├── docs/                       # Báo cáo đồ án, nhật ký tiến độ & lịch sử bản vá

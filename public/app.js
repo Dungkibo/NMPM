@@ -258,6 +258,7 @@ async function studio(auth) {
             <div class="card command-menu-items">
               <button data-action="import-pdf">${icon('pdf')}Nhập PDF</button>
               <button data-action="import">${icon('ppt')}Nhập PowerPoint</button>
+              <button data-action="export-pptx">${icon('download')}Xuất PowerPoint (.pptx)</button>
               <button data-action="idea">${icon('sparkle')}Tạo với AI</button>
             </div>
           </details>
@@ -601,6 +602,24 @@ async function studio(auth) {
         break;
       case 'import':
         if (allowReplace()) document.querySelector('#pptx-file').click();
+        break;
+      case 'export-pptx':
+        work(button, async () => {
+          if (dirty || !deck.id) await save();
+          const response = await fetch('/api/decks/' + deck.id + '/pptx');
+          if (!response.ok) {
+            const payload = await response.json().catch(() => null);
+            throw new Error(payload?.error ?? 'Chưa xuất được tệp PowerPoint.');
+          }
+          const fileUrl = URL.createObjectURL(await response.blob());
+          const link = document.createElement('a');
+          link.href = fileUrl;
+          const slug = (deck.title || 'bai-giang').trim().replace(/[\\/:*?"<>|]+/g, '-').slice(0, 80) || 'bai-giang';
+          link.download = slug + '.pptx';
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(fileUrl), 1000);
+          show('Đã xuất tệp PowerPoint (.pptx).');
+        });
         break;
       case 'rewrite': {
         if (!auth.aiConfigured) return aiPanel.open();
