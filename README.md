@@ -1,5 +1,15 @@
 # Lớp Học Live (NMPM)
 
+## Tải và chạy trên Windows x64
+
+[**Tải NMPM-Chay-Thu-Gon.zip**](https://github.com/Dungkibo/NMPM/releases/download/v1.0.0/NMPM-Chay-Thu-Gon.zip)
+
+1. Giải nén toàn bộ tệp ZIP vào một thư mục có quyền ghi.
+2. Mở thư mục `NMPM-Chay-Thu` vừa giải nén rồi nhấp đúp `Mo-NMPM.cmd`. NMPM sẽ mở trong trình duyệt mặc định.
+3. Lần đầu mở app, đăng ký tài khoản giảng viên rồi đăng nhập để thử bài mẫu.
+
+## Giới thiệu
+
 > Ứng dụng trình chiếu giảng dạy tương tác thời gian thực tích hợp Trợ lý AI — Node.js `>= 24` (ESM, `node:sqlite`, `node:http`, `node:test`) · **44/44** kiểm thử tự động · [Giấy phép MIT](LICENSE)
 
 Lớp Học Live là đồ án về trình chiếu giảng dạy tương tác có AI hỗ trợ. Giảng viên soạn và điều khiển bài giảng, máy chiếu hiển thị nội dung chung, sinh viên theo dõi và tương tác trên điện thoại. Giảng viên dùng kết quả quiz và phản hồi của lớp để quyết định nội dung cần giảng lại.
