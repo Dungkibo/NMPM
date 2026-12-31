@@ -70,7 +70,7 @@ Nếu tải gói chạy sẵn **`NMPM-Chay-Thu-Gon.zip`** từ mục **GitHub Re
 npm run package:windows -- "<đường dẫn LICENSE của Node.js>"
 ```
 
-Script đóng gói Node.js, llama.cpp, PDF.js và KaTeX. Ảnh xem trước bố cục PowerPoint dùng bộ kết xuất nếu máy chủ có LibreOffice hoặc runtime tương thích. Có thể nhập PDF để chiếu theo bố cục trang trên máy chưa có bộ kết xuất. Các ZIP cũ trong `dist/` có trước các thay đổi PowerPoint và video hiện tại. Xem [hướng dẫn chạy Windows](HUONG-DAN-CHAY.md).
+Script đóng gói Node.js, llama.cpp, PDF.js và KaTeX. Ảnh xem trước bố cục PowerPoint dùng bộ kết xuất nếu máy chủ có LibreOffice hoặc runtime tương thích. Có thể nhập PDF để chiếu theo bố cục trang trên máy chưa có bộ kết xuất. Gói chạy thử hiện tại được bàn giao riêng dưới tên `NMPM-Chay-Thu-Gon.zip`. Giải nén toàn bộ gói rồi mở `Mo-NMPM.cmd` trên Windows x64. Xem [hướng dẫn chạy Windows](HUONG-DAN-CHAY.md).
 
 ---
 
@@ -129,8 +129,9 @@ NMPM/
 │   └── manifest.webmanifest, sw.js, icon.svg  # Tài nguyên PWA
 ├── test/                       # 12 tệp kiểm thử tự động
 ├── scripts/                    # Launcher LAN/Windows, đóng gói ZIP & load-test 150 SV
-├── demo/                       # Video demo, bản thu, phụ đề và kịch bản
-├── docs/                       # Đề bài, báo cáo kỹ thuật và lịch sử bản vá
+├── demo/                       # Video demo, phụ đề và kịch bản
+├── TIEN-DO-VA-BAN-GIAO.md       # Báo cáo kỹ thuật và hồ sơ bàn giao
+├── Do_an_cuoi_ky_Trinh_chieu_tuong_tac_AI.pdf # Đề bài cuối kỳ
 ├── AI_LOG.md                   # Nhật ký minh bạch việc sử dụng AI & kiểm chứng
 ├── HUONG-DAN-CHAY.md           # Hướng dẫn vận hành gói Windows
 ├── Dockerfile & docker-compose.yml
@@ -141,8 +142,8 @@ NMPM/
 
 ## Hồ sơ đồ án
 
-- [Đề bài và tiêu chí demo cuối kỳ](docs/report/Do_an_cuoi_ky_Trinh_chieu_tuong_tac_AI.pdf)
-- [Báo cáo kỹ thuật và bàn giao](docs/TIEN-DO-VA-BAN-GIAO.md) có bảng đối chiếu tiêu chí, mốc demo, quyết định kiến trúc và kết quả kiểm chứng.
+- [Đề bài và tiêu chí demo cuối kỳ](Do_an_cuoi_ky_Trinh_chieu_tuong_tac_AI.pdf)
+- [Báo cáo kỹ thuật và bàn giao](TIEN-DO-VA-BAN-GIAO.md) có bảng đối chiếu tiêu chí, mốc demo, quyết định kiến trúc và kết quả kiểm chứng.
 - [Nhật ký sử dụng AI và kiểm chứng](AI_LOG.md)
 - [Hướng dẫn chạy gói Windows](HUONG-DAN-CHAY.md)
 - [Video demo](demo/NMPM-Full-Feature-Demo.mp4) và [phụ đề tiếng Việt](demo/Voice.srt)

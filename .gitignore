@@ -15,8 +15,6 @@ Nop-Do-An/
 
 # Raw unedited voice recording (final edited demo video is tracked)
 demo/Voice.m4a
-# Duplicate root PDF while open in local viewer (canonical copy is in docs/report/)
-/Do_an_cuoi_ky_Trinh_chieu_tuong_tac_AI.pdf
 
 # OS & editor artifacts
 *.lnk

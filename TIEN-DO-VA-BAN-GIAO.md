@@ -4,14 +4,14 @@ NMPM là ứng dụng dạy học trong mạng nội bộ. Giảng viên soạn 
 
 ## 1. Phạm vi, kết quả và đối chiếu đề bài
 
-Tài liệu này mô tả mã nguồn tại lần xác minh ngày **31/12/2026**, đối chiếu với [đề bài và tiêu chí demo cuối kỳ](report/Do_an_cuoi_ky_Trinh_chieu_tuong_tac_AI.pdf). [Nhật ký sử dụng AI](../AI_LOG.md) ghi công cụ hỗ trợ lập trình, phạm vi thử và kết quả từng mốc.
+Tài liệu này mô tả mã nguồn tại lần xác minh ngày **31/12/2026**, đối chiếu với [đề bài và tiêu chí demo cuối kỳ](Do_an_cuoi_ky_Trinh_chieu_tuong_tac_AI.pdf). [Nhật ký sử dụng AI](AI_LOG.md) ghi công cụ hỗ trợ lập trình, phạm vi thử và kết quả từng mốc.
 
 | Hạng mục | Kết quả xác minh |
 | --- | --- |
 | Kiểm thử tự động | Windows x64, Node.js 26.1.0, `npm test` đạt **44/44** ca trong 12 tệp kiểm thử, 0 lỗi, 0 ca bỏ qua. |
 | Kiểm thử tải | `npm run benchmark` trên một máy, một phiên và SQLite trong bộ nhớ. 150 lượt vào lớp, 150 luồng SSE, 150 lượt điểm danh và 150 lượt nộp quiz được ghi nhận, 0 lỗi. P95 vào lớp 178,16 ms và P95 đợt nộp quiz 1.756,08 ms trong lần chạy này. |
 | PowerPoint | Bài OOP-10 xuất lại đủ **20 slide, tỷ lệ 4:3**. Ca kiểm thử kiểm tra các phần hình ảnh và bố cục gốc, sửa chữ và ghi chú, giữ cỡ chữ của các đoạn liên quan và giữ dữ liệu Section trong bộ mẫu có Section. |
-| Video | [MP4](../demo/NMPM-Full-Feature-Demo.mp4) dài 5 phút 15 giây, 2560 × 1440, 30 fps. Luồng dạy học dùng bốn màn hình gồm laptop giảng viên, máy chiếu và hai điện thoại giả lập. Đã giải mã và rà 9.446 khung hình, ghi nhận 0 dải đen, xác minh track âm thanh khớp [Voice.m4a](../demo/Voice.m4a) và đủ 61 mục theo [Voice.srt](../demo/Voice.srt). |
+| Video | [MP4](demo/NMPM-Full-Feature-Demo.mp4) dài 5 phút 15 giây, 2560 × 1440, 30 fps. Luồng dạy học dùng bốn màn hình gồm laptop giảng viên, máy chiếu và hai điện thoại giả lập. Đã giải mã và rà 9.446 khung hình, ghi nhận 0 dải đen, xác minh track âm thanh khớp `Voice.m4a` và đủ 61 mục theo [Voice.srt](demo/Voice.srt). |
 
 ### Ba cách soạn bài
 
@@ -26,10 +26,10 @@ Tài liệu này mô tả mã nguồn tại lần xác minh ngày **31/12/2026**
 
 | Tiêu chí | Bằng chứng trong video | Kiểm chứng trong mã nguồn |
 | --- | --- | --- |
-| Đồng bộ đúng | **02:01–02:31** là một phiên trên bốn màn hình. Bình vào muộn thấy slide đang chiếu. Điện thoại A xem slide cũ và bấm **Về bài giảng** để theo lại lớp. | [classroom.test.js](../test/classroom.test.js) kiểm tra trạng thái SSE theo vai trò và giới hạn slide đã công bố. |
-| Tách đúng quyền | **02:27** đối chiếu ghi chú riêng trên laptop với máy chiếu và hai điện thoại. **02:55–03:05** cho thấy câu hỏi riêng được giảng viên chọn trước khi chiếu. | [classroom.test.js](../test/classroom.test.js) và [classroom-workflow.test.js](../test/classroom-workflow.test.js) kiểm tra quyền ở API và tách dữ liệu lớp. |
-| Thu phản hồi đúng | **02:49–03:05** là biểu cảm, giơ tay và gửi câu hỏi. **03:08–03:38** cho thấy hai lượt nộp, khóa biểu mẫu nộp lại, đóng quiz rồi công bố kết quả. **03:40–03:57** giảng viên dùng kết quả sai ở câu A5 để giải thích và mở câu tương tự về B3. | [classroom.test.js](../test/classroom.test.js) và [activities.test.js](../test/activities.test.js) kiểm tra chống tính trùng, từ chối lượt nộp mới sau khi đóng và công bố đúng pha. |
-| AI hỗ trợ thật | **01:19–01:26** nhận bản nháp từ ý tưởng. **01:30–01:35** chọn slide nguồn. **01:52–01:57** kiểm tra, sửa, duyệt quiz rồi dùng trong phiên. | Video dùng llama.cpp cục bộ. [authoring.test.js](../test/authoring.test.js) và [ai-settings.test.js](../test/ai-settings.test.js) kiểm tra nguồn căn cứ, trạng thái chờ duyệt và hành vi theo cấu hình. |
+| Đồng bộ đúng | **02:01–02:31** là một phiên trên bốn màn hình. Bình vào muộn thấy slide đang chiếu. Điện thoại A xem slide cũ và bấm **Về bài giảng** để theo lại lớp. | [classroom.test.js](test/classroom.test.js) kiểm tra trạng thái SSE theo vai trò và giới hạn slide đã công bố. |
+| Tách đúng quyền | **02:27** đối chiếu ghi chú riêng trên laptop với máy chiếu và hai điện thoại. **02:55–03:05** cho thấy câu hỏi riêng được giảng viên chọn trước khi chiếu. | [classroom.test.js](test/classroom.test.js) và [classroom-workflow.test.js](test/classroom-workflow.test.js) kiểm tra quyền ở API và tách dữ liệu lớp. |
+| Thu phản hồi đúng | **02:49–03:05** là biểu cảm, giơ tay và gửi câu hỏi. **03:08–03:38** cho thấy hai lượt nộp, khóa biểu mẫu nộp lại, đóng quiz rồi công bố kết quả. **03:40–03:57** giảng viên dùng kết quả sai ở câu A5 để giải thích và mở câu tương tự về B3. | [classroom.test.js](test/classroom.test.js) và [activities.test.js](test/activities.test.js) kiểm tra chống tính trùng, từ chối lượt nộp mới sau khi đóng và công bố đúng pha. |
+| AI hỗ trợ thật | **01:19–01:26** nhận bản nháp từ ý tưởng. **01:30–01:35** chọn slide nguồn. **01:52–01:57** kiểm tra, sửa, duyệt quiz rồi dùng trong phiên. | Video dùng llama.cpp cục bộ. [authoring.test.js](test/authoring.test.js) và [ai-settings.test.js](test/ai-settings.test.js) kiểm tra nguồn căn cứ, trạng thái chờ duyệt và hành vi theo cấu hình. |
 
 Video dùng hai điện thoại giả lập. Khi trình bày trực tiếp, thực hiện cùng kịch bản với hai điện thoại thật, một laptop và một màn hình chiếu trên mạng nơi tổ chức. Các tính năng lớp học phần, điểm danh QR xoay vòng, chuyên cần CSV, quản trị và tích hợp LMS mở rộng ngoài bốn tiêu chí trên.
 
@@ -38,15 +38,15 @@ Video dùng hai điện thoại giả lập. Khi trình bày trực tiếp, th�
 ### Dùng bản phát hành
 
 1. Chép toàn bộ ZIP sang máy chủ Windows x64 và giải nén vào một thư mục có quyền ghi.
-2. Chạy `Mo-NMPM.cmd`. Gói tạo bằng script hiện tại mang sẵn Node.js, thư viện và llama.cpp. Khi đã có tệp model, AI cục bộ chạy được ngoại tuyến. Dùng LibreOffice đã cài hoặc bộ kết xuất tương thích nếu cần dựng ảnh bố cục PowerPoint.
+2. Chạy `Mo-NMPM.cmd`. Gói gọn mang sẵn Node.js và thư viện ứng dụng. Cấu hình nguồn API nếu cần thử AI. Dùng LibreOffice đã cài hoặc bộ kết xuất tương thích nếu cần dựng ảnh bố cục PowerPoint.
 3. Đăng ký tài khoản giảng viên đầu tiên trên máy chủ hoặc khôi phục dữ liệu trước khi đăng ký. Sau khi đăng nhập, dùng bài mẫu **Hai người, một chỗ ngồi** để kiểm tra.
-4. Cho điện thoại và máy chủ vào cùng mạng nội bộ. Mở một phiên, lấy QR mới và xác nhận URL chứa IP của máy chủ. Nếu có nhiều card mạng, đặt `LAN_IP` trong `.env`. Xem [hướng dẫn vận hành](../HUONG-DAN-CHAY.md).
+4. Cho điện thoại và máy chủ vào cùng mạng nội bộ. Mở một phiên, lấy QR mới và xác nhận URL chứa IP của máy chủ. Nếu có nhiều card mạng, đặt `LAN_IP` trong `.env`. Xem [hướng dẫn vận hành](HUONG-DAN-CHAY.md).
 
 Khi kết thúc phiên, chế độ `--managed` tự đóng CMD nếu tài khoản chính hoặc giảng viên trên máy chủ đã yêu cầu kết thúc một phiên đang được theo dõi và mọi phiên đang dùng đã kết thúc. Có thể mở lại cùng lệnh để xem báo cáo. NMPM mở lại tab của phiên bản managed đang nghe tại địa chỉ và cổng đã chọn nếu nút được bấm thêm lần nữa.
 
 ### Tiếp tục phát triển từ mã nguồn
 
-Chép `src/`, `public/`, `scripts/`, `test/`, `package.json`, `package-lock.json`, `.env.example`, các tệp `Mo-*.cmd` và tài liệu dự án. Kèm tài liệu mẫu OOP-10 nếu cần chạy lại ca hồi quy với tệp thật. Nếu cần thử AI cục bộ hoặc dựng ZIP, chép thêm `runtime/llama/` cùng giấy phép. Có thể tạo lại `node_modules/` bằng lockfile. Thư mục `dist/` chứa bản chạy sau khi đóng gói. Hai ZIP đang có là bản lưu trước loạt sửa PPTX và video hiện tại.
+Chép `src/`, `public/`, `scripts/`, `test/`, `package.json`, `package-lock.json`, `.env.example`, các tệp `Mo-*.cmd` và tài liệu dự án. Kèm tài liệu mẫu OOP-10 nếu cần chạy lại ca hồi quy với tệp thật. Nếu cần thử AI cục bộ hoặc dựng ZIP, chép thêm `runtime/llama/` cùng giấy phép. Có thể tạo lại `node_modules/` bằng lockfile. Thư mục `dist/` chứa bản chạy sau khi đóng gói. Gói chạy thử `NMPM-Chay-Thu-Gon.zip` được lưu riêng cạnh thư mục dự án.
 
 Tại thư mục gốc của dự án, dùng Node.js 24 trở lên.
 
@@ -108,11 +108,11 @@ flowchart LR
 
 ### Quyết định 1 - Đồng bộ ba giao diện qua SSE
 
-Khi giảng viên bắt đầu phiên, máy chủ lưu bản chụp bài giảng vào SQLite. Lệnh chuyển slide đi qua API HTTP và được máy chủ xác thực trước khi cập nhật slide đang chiếu (`cursor`) và mốc đã công bố (`revealed`). Mỗi giao diện giữ một kết nối `EventSource` để nhận trạng thái đã lọc theo vai trò. Khi kết nối lại, máy chủ gửi trạng thái mới nhất để giao diện bắt kịp. Việc sinh viên xem lại slide là trạng thái hiển thị trên thiết bị, trong phạm vi slide máy chủ đã cho phép. Video **02:09–02:31** minh họa vào muộn, chuyển slide, nét vẽ và quay lại bài giảng. [server.js](../src/server.js), [classroom.js](../src/classroom.js), [app.js](../public/app.js).
+Khi giảng viên bắt đầu phiên, máy chủ lưu bản chụp bài giảng vào SQLite. Lệnh chuyển slide đi qua API HTTP và được máy chủ xác thực trước khi cập nhật slide đang chiếu (`cursor`) và mốc đã công bố (`revealed`). Mỗi giao diện giữ một kết nối `EventSource` để nhận trạng thái đã lọc theo vai trò. Khi kết nối lại, máy chủ gửi trạng thái mới nhất để giao diện bắt kịp. Việc sinh viên xem lại slide là trạng thái hiển thị trên thiết bị, trong phạm vi slide máy chủ đã cho phép. Video **02:09–02:31** minh họa vào muộn, chuyển slide, nét vẽ và quay lại bài giảng. [server.js](src/server.js), [classroom.js](src/classroom.js), [app.js](public/app.js).
 
 ### Quyết định 2 - Kiểm tra quyền và trạng thái tại máy chủ
 
-API điều khiển kiểm tra cookie giảng viên và quyền chủ phiên trước khi nhận lệnh. API tương tác kiểm tra tư cách thành viên phòng và trạng thái lượt hiện tại. Khi dựng dữ liệu gửi tới máy chiếu hoặc sinh viên, máy chủ lọc ghi chú riêng, slide chưa công bố và kết quả quiz chưa được phép chiếu. Máy chủ dùng `roundId`, pha quiz và bản ghi đã nộp để bảo đảm mỗi sinh viên được tính một lần trong mỗi lượt. Video **02:27**, **02:55–03:05** và **03:08–03:38** minh họa các ràng buộc này. [server.js](../src/server.js), [classroom.js](../src/classroom.js), [quiz-rounds.js](../src/quiz-rounds.js).
+API điều khiển kiểm tra cookie giảng viên và quyền chủ phiên trước khi nhận lệnh. API tương tác kiểm tra tư cách thành viên phòng và trạng thái lượt hiện tại. Khi dựng dữ liệu gửi tới máy chiếu hoặc sinh viên, máy chủ lọc ghi chú riêng, slide chưa công bố và kết quả quiz chưa được phép chiếu. Máy chủ dùng `roundId`, pha quiz và bản ghi đã nộp để bảo đảm mỗi sinh viên được tính một lần trong mỗi lượt. Video **02:27**, **02:55–03:05** và **03:08–03:38** minh họa các ràng buộc này. [server.js](src/server.js), [classroom.js](src/classroom.js), [quiz-rounds.js](src/quiz-rounds.js).
 
 | Kỹ thuật | Cách dùng trong dự án |
 | --- | --- |
@@ -131,17 +131,17 @@ API điều khiển kiểm tra cookie giảng viên và quyền chủ phiên tr�
 
 | Vị trí | Trách nhiệm chính |
 | --- | --- |
-| [src/server.js](../src/server.js) | Các route, cookie, SSE, QR, media, báo cáo CSV, cache, shutdown. |
-| [src/classroom.js](../src/classroom.js) | Schema chính, bài giảng, phiên, bộ lọc theo vai trò, lưu ảnh và dọn ảnh mồ côi. |
-| [src/teacher-accounts.js](../src/teacher-accounts.js), [src/decks.js](../src/decks.js) | Tài khoản, phiên đăng nhập, xác nhận tên và mật khẩu, cấu trúc và giới hạn bài giảng. |
-| [src/quiz-rounds.js](../src/quiz-rounds.js), [src/activities.js](../src/activities.js) | Vòng đời quiz, tính kết quả, ngân hàng, câu hỏi, phòng chờ, nhóm và nét vẽ. |
-| [src/backup.js](../src/backup.js) | Định dạng sao lưu, kiểm tra dữ liệu, khôi phục giao dịch. |
-| [src/authoring.js](../src/authoring.js), [src/powerpoint-layout.js](../src/powerpoint-layout.js), [scripts/render-powerpoint.py](../scripts/render-powerpoint.py) | Nhập PPTX, soạn bài AI, điều phối bộ kết xuất và tạo ảnh slide. |
-| [src/pptx-original.js](../src/pptx-original.js), [src/pptx-basic.js](../src/pptx-basic.js) | Đọc và sửa chữ/ghi chú của tệp PPTX gốc hoặc xuất bài mới theo template. |
-| [src/ai-client.js](../src/ai-client.js), [src/ai-settings.js](../src/ai-settings.js), [src/llama-portable.js](../src/llama-portable.js) | API AI, hồ sơ nguồn theo tài khoản, tải model và vòng đời llama.cpp. |
-| [public/app.js](../public/app.js), [public/activities.js](../public/activities.js), [public/ai-panel.js](../public/ai-panel.js), [public/styles.css](../public/styles.css) | Giao diện, tương tác trực tiếp và báo cáo. |
-| [scripts/start-desktop.js](../scripts/start-desktop.js), [scripts/package-windows.js](../scripts/package-windows.js), [scripts/package-powerpoint.js](../scripts/package-powerpoint.js) | Chọn IP LAN, chạy một lệnh, dựng ZIP và xác minh thành phần Windows. |
-| [test/](../test/) | Bộ kiểm thử và fixture cục bộ. |
+| [src/server.js](src/server.js) | Các route, cookie, SSE, QR, media, báo cáo CSV, cache, shutdown. |
+| [src/classroom.js](src/classroom.js) | Schema chính, bài giảng, phiên, bộ lọc theo vai trò, lưu ảnh và dọn ảnh mồ côi. |
+| [src/teacher-accounts.js](src/teacher-accounts.js), [src/decks.js](src/decks.js) | Tài khoản, phiên đăng nhập, xác nhận tên và mật khẩu, cấu trúc và giới hạn bài giảng. |
+| [src/quiz-rounds.js](src/quiz-rounds.js), [src/activities.js](src/activities.js) | Vòng đời quiz, tính kết quả, ngân hàng, câu hỏi, phòng chờ, nhóm và nét vẽ. |
+| [src/backup.js](src/backup.js) | Định dạng sao lưu, kiểm tra dữ liệu, khôi phục giao dịch. |
+| [src/authoring.js](src/authoring.js), [src/powerpoint-layout.js](src/powerpoint-layout.js), [scripts/render-powerpoint.py](scripts/render-powerpoint.py) | Nhập PPTX, soạn bài AI, điều phối bộ kết xuất và tạo ảnh slide. |
+| [src/pptx-original.js](src/pptx-original.js), [src/pptx-basic.js](src/pptx-basic.js) | Đọc và sửa chữ/ghi chú của tệp PPTX gốc hoặc xuất bài mới theo template. |
+| [src/ai-client.js](src/ai-client.js), [src/ai-settings.js](src/ai-settings.js), [src/llama-portable.js](src/llama-portable.js) | API AI, hồ sơ nguồn theo tài khoản, tải model và vòng đời llama.cpp. |
+| [public/app.js](public/app.js), [public/activities.js](public/activities.js), [public/ai-panel.js](public/ai-panel.js), [public/styles.css](public/styles.css) | Giao diện, tương tác trực tiếp và báo cáo. |
+| [scripts/start-desktop.js](scripts/start-desktop.js), [scripts/package-windows.js](scripts/package-windows.js), [scripts/package-powerpoint.js](scripts/package-powerpoint.js) | Chọn IP LAN, chạy một lệnh, dựng ZIP và xác minh thành phần Windows. |
+| [test/](test/) | Bộ kiểm thử và fixture cục bộ. |
 
 ### Dữ liệu và các giới hạn vận hành
 
@@ -171,10 +171,10 @@ API điều khiển kiểm tra cookie giảng viên và quyền chủ phiên tr�
 
 | Thành phần | Vị trí và trạng thái |
 | --- | --- |
-| Mã nguồn và phụ thuộc | `src/`, `public/`, `scripts/`, `test/`, `package.json`, `package-lock.json`, `.env.example` và các tệp khởi chạy Windows. Kèm [mẫu OOP-10](../OOP-10-Design%20Patterns.pptx) nếu người chấm cần chạy ca hồi quy trên tệp thật. |
-| Tài liệu đồ án | [README](../README.md), báo cáo kỹ thuật này, [nhật ký AI](../AI_LOG.md) và [hướng dẫn chạy Windows](../HUONG-DAN-CHAY.md). PDF tại [docs/report](report/) là đề bài dùng để đối chiếu. |
-| Minh chứng demo | [MP4](../demo/NMPM-Full-Feature-Demo.mp4), [Voice.m4a](../demo/Voice.m4a), [Voice.srt](../demo/Voice.srt) và [kịch bản thu âm](../demo/NMPM-Voice-Script-Nam.txt). |
-| Gói chạy Windows | Hai ZIP đang có trong `dist/` thuộc mốc trước, thiếu module `pptx-original.js` và phụ đề demo hiện tại. Nếu hình thức nộp yêu cầu ZIP chạy sẵn, dựng ZIP từ mã nguồn hiện tại và nghiệm thu lại trên máy tiếp nhận. |
+| Mã nguồn và phụ thuộc | `src/`, `public/`, `scripts/`, `test/`, `package.json`, `package-lock.json`, `.env.example` và các tệp khởi chạy Windows. Kèm [mẫu OOP-10](OOP-10-Design%20Patterns.pptx) nếu người chấm cần chạy ca hồi quy trên tệp thật. |
+| Tài liệu đồ án | [README](README.md), báo cáo kỹ thuật này, [nhật ký AI](AI_LOG.md) và [hướng dẫn chạy Windows](HUONG-DAN-CHAY.md). [Đề bài PDF](Do_an_cuoi_ky_Trinh_chieu_tuong_tac_AI.pdf) dùng để đối chiếu tiêu chí. |
+| Minh chứng demo | [MP4](demo/NMPM-Full-Feature-Demo.mp4), `Voice.m4a`, [Voice.srt](demo/Voice.srt) và [kịch bản thu âm](demo/NMPM-Voice-Script-Nam.txt). |
+| Gói chạy Windows | Gói `NMPM-Chay-Thu-Gon.zip` được bàn giao riêng. Sau khi giải nén trên Windows x64, mở `Mo-NMPM.cmd`. Gói mang theo Node.js và thư viện ứng dụng. |
 
 Nếu chuẩn bị hồ sơ từ Git, chép riêng `demo/Voice.m4a` khi cần nộp bản thu gốc vì tệp này nằm trong `.gitignore`. Kiểm tra gói bàn giao có phụ đề, mẫu OOP-10 và module PPTX gốc theo bảng trên.
 
@@ -186,7 +186,7 @@ Máy đóng gói cần Windows x64, Node.js 24 trở lên, thư viện qua `npm 
 npm run package:windows -- "C:\duong-dan\LICENSE-Node.js.txt" "dist\NMPM-Windows-x64-Nop.zip"
 ```
 
-Trình đóng gói yêu cầu đường dẫn ZIP đầu ra mới. Xem [hướng dẫn chạy](../HUONG-DAN-CHAY.md).
+Trình đóng gói yêu cầu đường dẫn ZIP đầu ra mới. Xem [hướng dẫn chạy](HUONG-DAN-CHAY.md).
 
 ### Nghiệm thu trên máy tiếp nhận
 

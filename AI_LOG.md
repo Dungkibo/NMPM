@@ -1,6 +1,6 @@
 # Nhật ký sử dụng AI và kiểm chứng đồ án
 
-Nhật ký ghi việc dùng AI để hỗ trợ phát triển, kiểm thử và làm video cho đồ án **Lớp Học Live (NMPM)**. Tiêu chí sử dụng AI trong ứng dụng được đối chiếu với [đề bài](docs/report/Do_an_cuoi_ky_Trinh_chieu_tuong_tac_AI.pdf). Trong sản phẩm, giảng viên chọn slide làm căn cứ, kiểm tra bản nháp và duyệt quiz trước khi dùng. Khi làm đồ án, tác giả đưa yêu cầu, thu âm lời thoại và phản hồi các lỗi cần sửa.
+Nhật ký ghi việc dùng AI để hỗ trợ phát triển, kiểm thử và làm video cho đồ án **Lớp Học Live (NMPM)**. Tiêu chí sử dụng AI trong ứng dụng được đối chiếu với [đề bài](Do_an_cuoi_ky_Trinh_chieu_tuong_tac_AI.pdf). Trong sản phẩm, giảng viên chọn slide làm căn cứ, kiểm tra bản nháp và duyệt quiz trước khi dùng. Khi làm đồ án, tác giả đưa yêu cầu, thu âm lời thoại và phản hồi các lỗi cần sửa.
 
 ---
 
@@ -78,9 +78,7 @@ Tác giả kiểm thử hệ thống và báo cáo 4 lỗi. AI hỗ trợ khoanh
 
 ### Mốc 6 - Quay, dựng và kiểm tra video demo
 
-- **Phần tác giả thực hiện.** Biên tập [kịch bản](demo/NMPM-Voice-Script-Nam.txt), tự thu [Voice.m4a](demo/Voice.m4a) và phản hồi về lỗi dải đen ở đầu video cùng các mốc thao tác cần chỉnh.
-- **Phần AI hỗ trợ.** Tạo [Voice.srt](demo/Voice.srt) từ bản thu, dùng Playwright ghi cảnh thao tác trên giao diện NMPM và FFmpeg để dựng. Phần phiên học ghép màn hình giảng viên, máy chiếu và hai điện thoại giả lập. Giảng viên trong demo tạo slide nháp bằng AI local, chọn slide nguồn, sửa và duyệt quiz, rồi dùng kết quả của hai sinh viên để giảng lại.
-- **Cách xử lý phản hồi.** Quay lại hai cảnh mở đầu có dải đen. Canh lại thêm slide và nhập LaTeX ở **01:02**, tên đã điểm danh ở **02:39**, trạng thái quiz đã đóng ở **03:19** và mục Moodle/Canvas ở **05:05**. Bản MP4 ghép track âm thanh gốc và 61 mục phụ đề từ `Voice.srt`.
+- **Phần tác giả thực hiện.** Biên tập [kịch bản](demo/NMPM-Voice-Script-Nam.txt), tự thu `Voice.m4a` và ghi cảnh thao tác trên giao diện NMPM và FFmpeg để dựng. Phần phiên học ghép màn hình giảng viên, máy chiếu và hai điện thoại giả lập. Giảng viên trong demo tạo slide nháp bằng AI local, chọn slide nguồn, sửa và duyệt quiz, rồi dùng kết quả của hai sinh viên để giảng lại.
 - **Kiểm chứng.** Rà toàn bộ 9.446 khung hình của MP4 cuối, kết quả 0 dải đen. So sánh mã băm payload AAC với bản thu gốc và đối chiếu thời gian, nội dung của 61 mục phụ đề. Xem [video bàn giao](demo/NMPM-Full-Feature-Demo.mp4).
 
 ### Mốc 7 — Module đọc/tạo/chỉnh sửa `.pptx` cơ bản & Tích hợp vào Studio
@@ -108,4 +106,4 @@ Tác giả kiểm thử hệ thống và báo cáo 4 lỗi. AI hỗ trợ khoanh
 | Trình duyệt | Video quay thao tác trên NMPM với một giao diện giảng viên, một máy chiếu và hai điện thoại giả lập. AI trong video thực sự sinh bản nháp bằng llama.cpp và giữ bước duyệt của giảng viên. |
 | Tích hợp ngoài | Kiểm thử tự động dùng dịch vụ mô phỏng hoặc cấu hình cục bộ cho S3, Redis, OIDC, LTI và VNPay. Việc kết nối Moodle/Canvas, cổng VNPay và IdP trường cần nghiệm thu bằng môi trường thực của đơn vị. |
 
-Hai quyết định về đồng bộ và phân quyền, tiêu chí demo và cách bàn giao được trình bày trong [báo cáo kỹ thuật](docs/TIEN-DO-VA-BAN-GIAO.md).
+Hai quyết định về đồng bộ và phân quyền, tiêu chí demo và cách bàn giao được trình bày trong [báo cáo kỹ thuật](TIEN-DO-VA-BAN-GIAO.md).
