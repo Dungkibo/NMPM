@@ -1,7 +1,7 @@
 import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { dirname, join as joinPath, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { AppError, exampleDeck, fields, slideMediaLimit, validateDeck } from './decks.js';
+import { AppError, pptxMime, exampleDeck, fields, slideMediaLimit, validateDeck } from './decks.js';
 import { createQuizRounds } from './quiz-rounds.js';
 import { createActivities } from './activities.js';
 import { createTeacherAccounts } from './teacher-accounts.js';
@@ -122,13 +122,23 @@ export function createClassroom(filename, { mediaDirectory, mediaStore, mediaQuo
       ...(slide.images?.map(image => image.id) ?? []), ...(slide.powerPoint ? [slide.powerPoint.id] : [])
     ]);
     for (const id of new Set(assets)) {
-      if (!one('SELECT 1 FROM slide_media WHERE id = ? AND owner_id IS ?', id, owner)) throw new AppError(400, 'Bài giảng có ảnh không khả dụng.');
+      if (!one('SELECT 1 FROM slide_media WHERE id = ? AND owner_id IS ? AND mime != ?', id, owner, pptxMime)) {
+        throw new AppError(400, 'Bài giảng có ảnh không khả dụng.');
+      }
+    }
+    if (deck.pptxSource && !one('SELECT 1 FROM slide_media WHERE id = ? AND owner_id IS ? AND mime = ?', deck.pptxSource.id, owner, pptxMime)) {
+      throw new AppError(400, 'Tệp PowerPoint gốc không khả dụng. Hãy nhập lại tệp.');
     }
     if (!id) {
       id = randomUUID();
       pack(id, deck, owner, courseId ?? null);
     } else {
       const existing = getDeck(id, owner);
+      if (existing.pptxSource && (deck.pptxSource?.id !== existing.pptxSource.id ||
+        existing.pptxSource.slideIds.some((id, index) => id !== deck.slides[index]?.id) ||
+        existing.pptxSource.slideIds.length !== deck.slides.length)) {
+        throw new AppError(409, 'Bài giảng phải giữ danh sách slide của tệp PowerPoint gốc.');
+      }
       const nextCourse = courseId === undefined ? existing.courseId : courseId;
       if (!run('UPDATE decks SET document = ?, updated = ?, course_id = ?, revision = revision + 1 WHERE id = ? AND owner_id IS ? AND revision = ?',
         JSON.stringify(deck), Date.now(), nextCourse, id, owner, Number.isSafeInteger(data.revision) ? data.revision : 0).changes) {
@@ -153,6 +163,8 @@ export function createClassroom(filename, { mediaDirectory, mediaStore, mediaQuo
         UNION ALL
         SELECT slide.value FROM rooms, json_each(rooms.document, '$.slides') AS slide
       ), media_refs(id) AS (
+        SELECT json_extract(document, '$.pptxSource.id') FROM decks
+        UNION ALL
         SELECT json_extract(document, '$.powerPoint.id') FROM saved_slides
         UNION ALL
         SELECT json_extract(image.value, '$.id') FROM saved_slides, json_each(saved_slides.document, '$.images') AS image
@@ -237,18 +249,20 @@ export function createClassroom(filename, { mediaDirectory, mediaStore, mediaQuo
   }
 
   function media(id, owner) {
-    const entry = one('SELECT mime, data FROM slide_media WHERE id = ? AND owner_id IS ?', id, owner);
+    const entry = one('SELECT mime, data FROM slide_media WHERE id = ? AND owner_id IS ? AND mime != ?', id, owner, pptxMime);
     if (!entry) throw new AppError(404, 'Không tìm thấy ảnh.');
     const data = readMediaBytes(id, entry.data);
     if (!data) throw new AppError(404, 'Không tìm thấy tệp ảnh trên máy chủ.');
     return { mime: entry.mime, data };
   }
 
-  async function mediaAsync(id, owner) {
-    const entry = one('SELECT mime, data FROM slide_media WHERE id = ? AND owner_id IS ?', id, owner);
-    if (!entry) throw new AppError(404, 'Không tìm thấy ảnh.');
+  async function mediaAsync(id, owner, source = false) {
+    const comparison = source ? '=' : '!=';
+    const entry = one('SELECT mime, data FROM slide_media WHERE id = ? AND owner_id IS ? AND mime ' + comparison + ' ?', id, owner, pptxMime);
+    const error = source ? 'Không tìm thấy tệp PowerPoint gốc.' : 'Không tìm thấy ảnh trên kho lưu trữ.';
+    if (!entry) throw new AppError(404, error);
     const data = await store.get(id, entry.data);
-    if (!data) throw new AppError(404, 'Không tìm thấy tệp ảnh trên kho lưu trữ.');
+    if (!data) throw new AppError(404, error);
     return { mime: entry.mime, data };
   }
 

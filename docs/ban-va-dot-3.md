@@ -2,6 +2,8 @@
 
 Tài liệu này tổng hợp bản vá cho **10 vấn đề mới** phát hiện sau khi bổ sung các tính năng kết xuất PowerPoint, sao lưu/khôi phục JSON và biên nhận nộp quiz.
 
+Đây là hồ sơ lịch sử của đợt vá. Xem [báo cáo kỹ thuật và bàn giao](TIEN-DO-VA-BAN-GIAO.md) để đối chiếu luồng PPTX và kết quả kiểm thử của bản nộp.
+
 ## Danh sách tệp cần cập nhật
 
 | STT | Tệp mã nguồn | Hạng mục sửa | Mức độ |
@@ -410,7 +412,7 @@ Trong `live(code, role)`:
 
 ---
 
-## Checklist xác minh sau khi áp dụng
+## Checklist xác minh tại đợt vá
 
 - [ ] **Dọn kho ảnh `slide_media`:** Nhập thử tệp `.pptx` nhiều ảnh rồi hủy không lưu, lặp lại nhiều lần — xác nhận `pruneUnusedMedia()` giải phóng ảnh mồ côi thay vì kẹt cứng 409 vĩnh viễn.
 - [ ] **Biên nhận quiz & đổi lượt:** Ngắt mạng trên tab sinh viên ở lượt quiz 1, bấm nộp để hiện biên nhận chờ; giảng viên đóng lượt 1 và mở lượt 2; bật mạng lại — sinh viên có thể chọn và nộp lượt 2 bình thường, và thẻ biên nhận không bám sang slide không có quiz.
@@ -424,4 +426,10 @@ Trong `live(code, role)`:
 - **Kết xuất PowerPoint.** Kiểm thử với LibreOffice thật xác nhận hủy lượt đang chạy, dọn thư mục tạm và xử lý các lượt chờ đúng thứ tự. Bản Windows tiếp tục mang sẵn bộ kết xuất.
 - **Ảnh và AI.** Đã kiểm tra tệp thật 31 slide, phản hồi `304` sau khi kiểm tra quyền và khung xem trước tự đổi khi nhận nội dung AI rút gọn. Phản hồi AI trong ca này được mô phỏng.
 - **Quiz và kết thúc phiên.** Trên Chrome ở chiều rộng 390 px, mô phỏng mất mạng giữa hai lượt rồi gửi được đáp án ở lượt mới. Nút kết thúc bị khóa khi quiz mở. Hộp thoại tiếp tục hiển thị khi gửi yêu cầu lỗi và CMD tự thoát khi kết thúc thành công.
-- **Bộ kiểm thử tự động.** `npm test` đạt 20/20.
+- **Bộ kiểm thử tự động tại đợt vá.** `npm test` đạt 20/20 ở mốc lịch sử này.
+
+## Đối chiếu với bản nộp ngày 31/12/2026
+
+- Bộ kiểm thử hiện tại đạt **44/44**. Phạm vi kiểm chứng và kết quả đo tải nằm trong [nhật ký AI](../AI_LOG.md).
+- Với bài giữ PPTX gốc, Studio dùng trình sửa từng đoạn chữ và ghi chú rồi xuất lại tệp gốc. Biên tập AI trên slide được thực hiện ở luồng nội dung soạn trong Studio. Slide PPTX đã nhập vẫn có thể làm căn cứ để tạo quiz.
+- Gói Windows của đợt vá từng chứa bộ kết xuất PowerPoint. Script đóng gói hiện tại mang sẵn Node.js, llama.cpp, PDF.js và KaTeX. Việc dựng ảnh PPTX dùng LibreOffice hoặc runtime tương thích được phát hiện trên máy chủ.

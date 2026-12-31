@@ -1,6 +1,6 @@
-# AI Usage & Verification Audit Log (`AI_LOG.md`)
+# Nhật ký sử dụng AI và kiểm chứng đồ án
 
-Tài liệu này ghi nhận minh bạch quá trình sử dụng công cụ AI hỗ trợ phát triển, kiểm thử, sửa lỗi và đóng gói đồ án **Lớp Học Live (NMPM)**, phân tách rõ vai trò hỗ trợ của AI với các bước kiểm chứng, phản biện và quyết định của tác giả (Human-in-the-loop).
+Nhật ký ghi việc dùng AI để hỗ trợ phát triển, kiểm thử và làm video cho đồ án **Lớp Học Live (NMPM)**. Tiêu chí sử dụng AI trong ứng dụng được đối chiếu với [đề bài](docs/report/Do_an_cuoi_ky_Trinh_chieu_tuong_tac_AI.pdf). Trong sản phẩm, giảng viên chọn slide làm căn cứ, kiểm tra bản nháp và duyệt quiz trước khi dùng. Khi làm đồ án, tác giả đưa yêu cầu, thu âm lời thoại và phản hồi các lỗi cần sửa.
 
 ---
 
@@ -10,20 +10,23 @@ Tài liệu này ghi nhận minh bạch quá trình sử dụng công cụ AI h�
 | --- | --- |
 | Dự án | **Lớp Học Live (NMPM)** — Ứng dụng trình chiếu giảng dạy tương tác thời gian thực & Trợ lý AI |
 | Tác giả / Người duyệt | Thanh Dung |
-| Công cụ AI sử dụng | Google Antigravity (hỗ trợ phân tích mã nguồn, thiết kế kiến trúc, sinh mã, viết kiểm thử hồi quy và tự động hóa quay demo) |
+| AI hỗ trợ thực hiện đồ án | Google Antigravity theo các mốc lịch sử trong nhật ký. Codex hỗ trợ rà module PPTX, kiểm thử hồi quy, dựng và rà video, đối chiếu tài liệu nộp. |
+| AI trong sản phẩm và demo | Qwen 2.5 Instruct chạy bằng llama.cpp portable. Trong demo, nguồn này sinh bản nháp slide, quiz từ slide đã chọn và bản tóm tắt phản hồi lớp. |
 | Ngôn ngữ & Nền tảng | Node.js `>=24` (ESM, `node:sqlite`, `node:http`, `node:test`), Vanilla HTML/CSS/JS, Docker Compose |
-| Trạng thái kiểm thử tự động | **37/37** ca kiểm thử đạt (`npm test`) · Benchmark tải **150** sinh viên đồng thời (`npm run benchmark`, 0 lỗi) |
+| Lần xác minh hồ sơ | **31/12/2026**, Windows x64, Node.js 26.1.0. `npm test` đạt **44/44** ca. `npm run benchmark` ghi nhận **150** sinh viên giả lập trong một phiên cục bộ, 0 lỗi. |
 
 ---
 
-## 2. Nhật ký các mốc phát triển & kiểm chứng
+## 2. Nhật ký các mốc phát triển và kiểm chứng
+
+Số liệu ghi trong từng mốc là kết quả tại thời điểm phát triển. Mục 3 ghi kết quả dùng cho hồ sơ nộp.
 
 ### Mốc 1 — Kiểm tra kiến trúc ban đầu & Nhập PDF ngoại tuyến không cần PowerPoint / LibreOffice
 - **Vấn đề thực tế (tác giả nêu ra):** Trên máy giảng viên không cài PowerPoint hay LibreOffice, gói Windows đóng gói kèm LibreOffice Portable nặng ~348 MB.
 - **AI hỗ trợ:**
   - Phân tích luồng dựng slide PPTX hiện hữu (`src/powerpoint-layout.js`, `scripts/package-windows.js`).
   - Thiết kế và tích hợp luồng **Nhập PDF trực tiếp trên trình duyệt** bằng `pdfjs-dist@6.5.438` phục vụ cục bộ ([public/pdf-import.js](public/pdf-import.js), `POST /api/import/pdf` trong [src/server.js](src/server.js)), giữ nguyên bố cục trang slide dưới dạng ảnh và đồng thời trích xuất văn bản để tạo quiz AI.
-  - Gỡ LibreOffice Portable khỏi bộ đóng gói Windows ([scripts/package-windows.js](scripts/package-windows.js)), giảm dung lượng bản đóng gói thử nghiệm từ ~347,7 MB xuống ~57,6 MB.
+  - Chuyển bản đóng gói nhẹ sang luồng PDF.js cục bộ ([scripts/package-windows.js](scripts/package-windows.js)). Khi cần ảnh xem trước PPTX, ứng dụng có thể gọi bộ kết xuất LibreOffice tại máy chủ nếu có.
 - **Lỗi phát hiện & đã sửa trong quá trình kiểm thử trình duyệt:**
   - Breaking change ở `pdfjs-dist` v6 (`doc?.destroy is not a function`) → chuyển sang `loadingTask?.destroy()`.
   - Số trang ở chân trang PDF bị lấy nhầm làm tiêu đề slide → sắp xếp dòng văn bản theo tọa độ `y` giảm dần, `x` tăng dần.
@@ -58,25 +61,27 @@ Tài liệu này ghi nhận minh bạch quá trình sử dụng công cụ AI h�
   - Tích hợp **LMS chuẩn LTI 1.3** (JWKS, OIDC Login/Launch, đồng bộ điểm chuyên cần AGS).
   - **AI tóm tắt phản hồi lớp học** sau buổi dạy + hạn mức lượt AI hàng tháng theo giảng viên.
   - Đóng gói **Docker & Docker Compose** (Node.js + Redis + MinIO).
-- **Giai đoạn 3 — SaaS Đa trường, Tuân thủ dữ liệu & Kiểm thử tải** ([src/saas-stage3.js](src/saas-stage3.js), [public/manifest.webmanifest](public/manifest.webmanifest), [public/sw.js](public/sw.js), [scripts/load-test.js](scripts/load-test.js), [test/stage3-saas.test.js](test/stage3-saas.test.js)):
+- **Giai đoạn 3 — SaaS đa trường, quản lý dữ liệu và kiểm thử tải** ([src/saas-stage3.js](src/saas-stage3.js), [public/manifest.webmanifest](public/manifest.webmanifest), [public/sw.js](public/sw.js), [scripts/load-test.js](scripts/load-test.js), [test/stage3-saas.test.js](test/stage3-saas.test.js)):
   - **Multi-tenant & White-label** (không gian riêng, màu thương hiệu, giới hạn seat theo gói).
   - **Gói cước thương mại & Thanh toán** (`/billing`, Webhook ký HMAC-SHA256, cổng VNPay 2.1.0 ký HMAC-SHA512).
-  - **Audit Log** và công cụ **ẩn danh dữ liệu sinh viên phiên cũ** (tham chiếu NĐ 13/2023/NĐ-CP).
+  - **Audit Log** và công cụ **ẩn danh dữ liệu sinh viên phiên cũ**.
   - **PWA** (`manifest.webmanifest`, `sw.js`, `icon.svg`) và **PowerPoint Add-in Manifest** (`/api/addin/manifest.xml`).
   - **Kiểm thử tải đồng thời** (`scripts/load-test.js`): đạt 150 sinh viên đồng thời (Join + SSE + Điểm danh QR + Quiz) với 0 lỗi.
 
 ### Mốc 5 — Khắc phục 4 lỗi hồi quy phát hiện sau nghiệm thu Giai đoạn 3
-Tác giả kiểm thử toàn diện hệ thống và báo cáo 4 lỗi thực tế; AI hỗ trợ khoanh vùng, sửa mã và bổ sung kiểm thử hồi quy:
+Tác giả kiểm thử hệ thống và báo cáo 4 lỗi. AI hỗ trợ khoanh vùng, sửa mã và bổ sung kiểm thử hồi quy.
 1. **Sao lưu JSON bỏ sót dữ liệu SaaS** ([src/backup.js](src/backup.js)): Bổ sung `tenants`, `billing_orders`, `audit_logs`, `lti_platforms`, `lti_links`, `ai_usage` vào quy trình xuất/nhập đúng thứ tự khóa ngoại, đồng thời giữ tương thích ngược với tệp sao lưu cũ.
 2. **Không mở được Đám mây từ ngay sau Bình chọn nhanh** ([public/app.js](public/app.js)): Đồng bộ `required` của ô phương án trong `syncPollOptions()` sau `pollSetup.reset()`.
 3. **Thêm giảng viên từ `/admin` luôn tính vào trường mặc định** ([src/teacher-accounts.js](src/teacher-accounts.js), [src/school-stage1.js](src/school-stage1.js), [src/server.js](src/server.js), [public/stage1-views.js](public/stage1-views.js)): Bổ sung chọn `tenantId` khi tạo tài khoản, xác thực bằng `getTenantStrict()`, kiểm tra seat đúng trường và hiển thị cột đơn vị.
 4. **Đơn VNPay dừng ở trạng thái chờ, thiếu URL thanh toán** ([src/saas-stage3.js](src/saas-stage3.js), [src/server.js](src/server.js), [public/stage1-views.js](public/stage1-views.js)): Trả về `checkoutUrl` (URL cổng VNPay 2.1.0 có chữ ký `HMAC-SHA512` khi có cấu hình khóa, hoặc trang xác nhận thử nghiệm `/billing/pay/:id` khi chạy nội bộ) cùng endpoint `GET /api/billing/vnpay-return`.
 - **Kiểm chứng:** Bổ sung 2 ca kiểm thử hồi quy trong [test/stage3-saas.test.js](test/stage3-saas.test.js) (**33/33 đạt**) và xác minh trực tiếp cả 3 luồng giao diện trên trình duyệt (0 lỗi console).
 
-### Mốc 6 — Sản xuất video demo toàn bộ tính năng
-- **Quy trình phối hợp Human-in-the-loop:**
-  - Tác giả tự biên tập rút gọn kịch bản ([demo/NMPM-Voice-Script-Nam.txt](demo/NMPM-Voice-Script-Nam.txt)) và trực tiếp thu âm giọng thật.
-  - AI hỗ trợ lọc nhiễu/cân âm lượng (`-16 LUFS`), tự động quay đồng bộ song song 2 màn hình (**Giảng viên/Máy chiếu** + **Điện thoại Android Sinh viên**) bằng Playwright + FFmpeg, căn chỉnh khớp nhịp thao tác theo phản hồi thực tế của tác giả (như điều chỉnh mốc `01:40` và lùi thao tác *Bắt đầu phiên* `+2 giây`), xuất bản chính thức tại [demo/NMPM-Full-Feature-Demo.mp4](demo/NMPM-Full-Feature-Demo.mp4).
+### Mốc 6 - Quay, dựng và kiểm tra video demo
+
+- **Phần tác giả thực hiện.** Biên tập [kịch bản](demo/NMPM-Voice-Script-Nam.txt), tự thu [Voice.m4a](demo/Voice.m4a) và phản hồi về lỗi dải đen ở đầu video cùng các mốc thao tác cần chỉnh.
+- **Phần AI hỗ trợ.** Tạo [Voice.srt](demo/Voice.srt) từ bản thu, dùng Playwright ghi cảnh thao tác trên giao diện NMPM và FFmpeg để dựng. Phần phiên học ghép màn hình giảng viên, máy chiếu và hai điện thoại giả lập. Giảng viên trong demo tạo slide nháp bằng AI local, chọn slide nguồn, sửa và duyệt quiz, rồi dùng kết quả của hai sinh viên để giảng lại.
+- **Cách xử lý phản hồi.** Quay lại hai cảnh mở đầu có dải đen. Canh lại thêm slide và nhập LaTeX ở **01:02**, tên đã điểm danh ở **02:39**, trạng thái quiz đã đóng ở **03:19** và mục Moodle/Canvas ở **05:05**. Bản MP4 ghép track âm thanh gốc và 61 mục phụ đề từ `Voice.srt`.
+- **Kiểm chứng.** Rà toàn bộ 9.446 khung hình của MP4 cuối, kết quả 0 dải đen. So sánh mã băm payload AAC với bản thu gốc và đối chiếu thời gian, nội dung của 61 mục phụ đề. Xem [video bàn giao](demo/NMPM-Full-Feature-Demo.mp4).
 
 ### Mốc 7 — Module đọc/tạo/chỉnh sửa `.pptx` cơ bản & Tích hợp vào Studio
 - **Yêu cầu tác giả:** Xây dựng module độc lập chỉ đọc, tạo và chỉnh sửa tệp `.pptx` cơ bản rồi tích hợp trực tiếp vào trình soạn bài cạnh **Nhập PDF** và **Tạo với AI**.
@@ -85,10 +90,22 @@ Tác giả kiểm thử toàn diện hệ thống và báo cáo 4 lỗi thực t
   - Tích hợp endpoint `GET /api/decks/:id/pptx` (có kiểm tra quyền sở hữu tài khoản), bảo toàn ghi chú khi `POST /api/import/pptx` và thêm nút **Xuất PowerPoint (.pptx)** trong menu **Công cụ soạn bài** ([public/app.js](public/app.js)).
 - **Kiểm chứng:** Bổ sung 4 ca kiểm thử đơn vị & tích hợp HTTP trong [test/pptx-basic.test.js](test/pptx-basic.test.js) (tổng **37/37** đạt).
 
+### Mốc 8 - Đọc, sửa và xuất lại PowerPoint gốc
+
+- **Yêu cầu tác giả.** Giữ đủ 20 slide OOP-10, tỷ lệ 4:3, bố cục, cỡ chữ và hình ảnh khi đọc, sửa chữ hoặc ghi chú và xuất lại.
+- **Phần AI hỗ trợ.** Rà [module PPTX gốc](src/pptx-original.js), [API lưu/xuất](src/server.js), [trình soạn bài](public/app.js) và các ràng buộc khi sao lưu/khôi phục. Luồng xuất cập nhật các đoạn chữ, ghi chú được chọn trong gói gốc. Luồng tạo bài mới dùng mẫu 16:9.
+- **Kiểm chứng.** [Bộ kiểm thử PPTX](test/pptx-basic.test.js) đọc tệp OOP-10 thật, kiểm tra hình ảnh và phần bố cục gốc, xác minh cỡ chữ 20 pt và 28 pt ở mẫu kiểm thử định dạng, và kiểm tra mẫu 20 slide 4:3 có Section. Bản xuất trong lần quay OOP-10 đủ 20 slide và giữ 12 mục hình ảnh nhúng theo từng byte.
+- **Phạm vi.** Ảnh bố cục trong Studio là ảnh lúc nhập, nếu có bộ kết xuất. Thay đổi chữ và ghi chú được ghi vào PPTX xuất ra. Biên tập nội dung bằng AI thực hiện trên slide soạn trong Studio. PPTX đã nhập có thể làm nguồn tạo quiz AI.
+
 ---
 
-## 3. Phân định phạm vi kiểm chứng & Hạn chế hiện tại
+## 3. Kết quả xác minh dùng cho hồ sơ nộp
 
-- **Đã kiểm chứng tự động (`33/33` test đạt, 0 lỗi):** HTTP/SSE đồng bộ 3 vai trò, phân quyền & cookie ký HMAC, tài khoản nhiều giảng viên, nhập PDF & PPTX, sao lưu/khôi phục JSON (kể cả SaaS & bản cũ), S3 SigV4 (máy chủ giả lập cục bộ), Redis Pub/Sub (TCP mock cục bộ), OIDC SSO (IdP RS256 cục bộ), LTI 1.3 (Platform mock cục bộ), Multi-tenant, Webhook HMAC-SHA256, VNPay 2.1.0 HMAC-SHA512, Audit Log & ẩn danh dữ liệu.
-- **Đã kiểm chứng trực tiếp trên trình duyệt:** Đăng ký/đăng nhập, nhập PDF thật, LaTeX KaTeX, trình chiếu đồng bộ + vẽ bút, điểm danh QR 20s, Quiz nhiều đáp án, Poll → Đám mây từ không tải lại trang, AI tạo quiz nháp & tóm tắt lớp (qua endpoint Ollama mô phỏng cục bộ), `/admin` đa trường và `/billing/pay`.
-- **Chưa kiểm thử trên hạ tầng sản xuất bên ngoài:** Kết nối cổng VNPay Sandbox/Production thật bằng tài khoản doanh nghiệp, Moodle/Canvas thật, IdP trường học thật (Microsoft Entra ID / Google Workspace), và quét QR trên nhiều dòng điện thoại thật qua Wi-Fi giảng đường có cách ly AP (AP Isolation).
+| Hạng mục | Kết quả và môi trường kiểm tra |
+| --- | --- |
+| Hồi quy | `npm test` trên Windows x64, Node.js 26.1.0, **44 đạt / 0 lỗi / 0 bỏ qua**. Bộ test dùng dữ liệu tạm, gồm phân quyền, SSE, chu trình quiz, nhập/xuất PPTX, sao lưu và phục hồi. |
+| Tải cục bộ | `npm run benchmark` trên loopback với SQLite trong bộ nhớ. **150** sinh viên giả lập, 150 luồng SSE, 150 lượt điểm danh và 150 lượt nộp quiz được ghi nhận, **0 lỗi**. P95 vào lớp 178,16 ms và P95 lượt nộp quiz 1.756,08 ms ở lần chạy xác minh. |
+| Trình duyệt | Video quay thao tác trên NMPM với một giao diện giảng viên, một máy chiếu và hai điện thoại giả lập. AI trong video thực sự sinh bản nháp bằng llama.cpp và giữ bước duyệt của giảng viên. |
+| Tích hợp ngoài | Kiểm thử tự động dùng dịch vụ mô phỏng hoặc cấu hình cục bộ cho S3, Redis, OIDC, LTI và VNPay. Việc kết nối Moodle/Canvas, cổng VNPay và IdP trường cần nghiệm thu bằng môi trường thực của đơn vị. |
+
+Hai quyết định về đồng bộ và phân quyền, tiêu chí demo và cách bàn giao được trình bày trong [báo cáo kỹ thuật](docs/TIEN-DO-VA-BAN-GIAO.md).

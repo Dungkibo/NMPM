@@ -1,6 +1,7 @@
 import { posix } from 'node:path';
 import { DOMParser } from '@xmldom/xmldom';
 import yauzl from 'yauzl';
+import { presentationSlideIds } from './pptx-basic.js';
 import { AppError, fields, quizDraft, slide } from './decks.js';
 import { createJsonAiClient } from './ai-client.js';
 
@@ -195,7 +196,7 @@ export async function importPptx(buffer, { addImage } = {}) {
     }
     const presentation = parseXml(parts.get('ppt/presentation.xml'));
     const targets = relationTargets(parts.get('ppt/_rels/presentation.xml.rels'), 'ppt/presentation.xml');
-    const order = find(presentation, 'sldId');
+    const order = presentationSlideIds(presentation);
     if (!order.length || order.length > 40) throw new AppError(400, 'Tệp PowerPoint cần có từ 1 đến 40 slide.');
     return order.map((element, index) => {
       const relationship = Array.from(element.attributes).find((attribute) => attribute.localName === 'id' && attribute.namespaceURI);

@@ -6,34 +6,40 @@ Chào thầy và các bạn, hôm nay mình xin giới thiệu về đồ án ap
 Đầu tiên giáo viên tạo tài khoản rồi đăng nhập vào.[im lặng quay] 
 [03_courses] Lớp học phần
 Vào mục Lớp học phần, mình tạo 1 lớp Phát triển ứng dụng Web. các dạy buổi học có điểm danh với bài làm của lớp đó sẽ lưu ở đây.
-[04_import_pdf] Nhập bài giảng PDF
-Trong chỗ soạn bài ta nhập pdf, App giữ y nguyên bố cục với hình vẽ
+[04_import_pdf] Nhập bài giảng PDF & PowerPoint (.pptx)
+Trong chỗ soạn bài, giáo viên có ba cách tạo bài: nhập file PDF để app giữ nguyên bố cục với hình vẽ, nhập file PowerPoint có sẵn để sửa trực tiếp chữ và ghi chú rồi xuất lại file pptx vẫn giữ nguyên slide gốc, hoặc tạo mới bằng AI.
+Giáo viên cũng có thể gõ hoặc dán nội dung trực tiếp vào trình soạn bài.
+
 [05_latex_quiz] Slide LaTeX & Quiz nhiều đáp án
-bây giờ Mình thêm một slide mới để gõ công thức toán LaTeX. Bên dưới thì tạo nhanh câu hỏi trắc nghiệm chọn nhiều đáp án, đánh dấu câu đúng, ghi giải thích rồi lưu bài lại.
+Bây giờ mình thêm một slide mới để gõ công thức toán LaTeX. Bên dưới thì tạo nhanh câu hỏi trắc nghiệm chọn nhiều đáp án, đánh dấu câu đúng, ghi giải thích rồi lưu bài lại.
 
 [05b_ai_studio] Mô hình AI hỗ trợ soạn bài
-Ngoài ra app có tích hợp mô hình AI để tạo slide nháp, viết lại nội dung và tự sinh câu hỏi trắc nghiệm từ bài giảng. Giáo viên có thể chạy AI ngay trên máy bằng Ollama hoặc llama C P P cho bảo mật, hoặc kết nối OpenAI, OpenRouter. Câu hỏi AI tạo ra luôn là bản nháp để giáo viên kiểm tra và duyệt trước khi chiếu.
+Về phần AI hỗ trợ thật trong sản phẩm: giáo viên có thể nhập chủ đề, đối tượng học và số slide để AI tạo bộ slide nháp, hoặc dùng AI rút gọn, chia slide và gợi ý ghi chú. Khi tạo quiz, giáo viên chọn rõ slide làm căn cứ để AI sinh câu hỏi bám đúng bài. App chạy được AI ngay trên máy bằng Ollama hay llama C P P cho bảo mật, hoặc nối OpenAI, OpenRouter. Câu hỏi AI tạo ra luôn là bản nháp, giáo viên sửa lại và duyệt rồi mới đưa vào buổi học.
+[Quay] Tạo slide nháp từ ví dụ TicketBox. Chọn một slide làm căn cứ, bấm Tạo quiz bằng AI, sửa câu hỏi hoặc đáp án, kiểm tra lời giải thích rồi bấm Duyệt quiz. Lưu bài để mở chính câu này trong phiên học.
 
-[06_start_ink] Bắt đầu dạy & Vẽ trực tiếp
-giáo viên bấm Bắt đầu phiên để dạy. sinh viên dùng điện thoại gõ mã sáu ký tự vào lớp hoặc quét mã QR. khi chuyển slide hay viết vẽ lên slide thì điện thoại tự đồng bộ theo.
+[06_start_ink] Bắt đầu dạy, Đồng bộ & Tách quyền
+Giáo viên bấm Bắt đầu phiên để dạy. Mã QR dẫn thẳng vào phiên học nên sinh viên vào muộn vẫn thấy đúng slide đang chiếu. Khi chuyển slide hay viết vẽ lên slide thì máy chiếu và điện thoại tự đồng bộ ngay mà không cần tải lại trang. Sinh viên có thể bấm xem lại slide cũ rồi bấm Về bài giảng, nhưng không mở được slide chưa công bố, và cũng không thấy ghi chú riêng hay nút điều khiển của giáo viên.
 
 [07_qr_attendance] Điểm danh QR xoay vòng 20 giây
 Phần điểm danh, mã QR sẽ tự đổi sau hai mươi giây. sinh viên điểm danh xong là có tên trong danh sách.
 
 [08_student_view] Sinh viên thao tác trên điện thoại
 khi sinh viên nhập mã số sinh viên và mã lớp là nút Đã điểm danh ghi nhận.sinh viên có các nút chức năng Em hiểu, giơ tay, gửi câu hỏi.
+[Quay] Cho thấy laptop, máy chiếu và hai điện thoại vào cùng phiên. Điện thoại A bấm Em hiểu và gửi câu hỏi. Điện thoại B bấm Em chưa rõ, giơ tay và gửi một câu hỏi khác. Khi quay điểm danh, dùng mã điểm danh 6 ký tự trên máy chiếu.
 
 [09_host_qa_quiz] Chiếu câu hỏi & Mở Quiz
-Màn hình giáo viên nhận câu hỏi, chọn là hiện lên slide. về phần trắc nghiệm nhiều đáp án, điện thoại có chỗ chọn đáp án để sinh viên làm rồi nộp.
+Câu hỏi sinh viên gửi lên mặc định chỉ hiện trên máy giáo viên để không làm gián đoạn lớp, giáo viên chọn mới chiếu lên bảng. Về phần trắc nghiệm, giáo viên tách riêng ba bước mở quiz, đóng quiz và công bố kết quả. Lúc đang mở, hai điện thoại cùng nộp bài được nhưng lớp chưa thấy đáp án của nhau, hệ thống cũng chặn nộp trùng và không nhận thêm bài sau khi đã đóng quiz.
+[Quay] Mở câu quiz AI vừa duyệt. Cho cả hai điện thoại nộp đáp án, quay biên nhận trên từng máy và số lượt nộp trên laptop. Sau khi đóng quiz, giữ một nhịp rồi mới bấm Công bố kết quả.
 
 [10_quiz_results] Chốt bài & Công bố kết quả
-Lớp nộp xong thì giáo viên đóng bài rồi bấm công bố. màn hình hiện tỷ lệ bao nhiêu phần trăm chọn mỗi câu, câu nào đúng và lời giải thích đi kèm.
+Lớp nộp xong thì giáo viên đóng bài rồi mới bấm công bố. Cả hai màn hình hiện tỷ lệ bao nhiêu phần trăm chọn mỗi câu, câu nào đúng và lời giải thích đi kèm để giáo viên quyết định giảng tiếp hay dừng lại giải thích thêm.
+Ví dụ, nếu cả hai bạn chọn “Có” ở câu hỏi về ghế A5, mình sẽ dừng lại, vẽ hai yêu cầu giữ ghế đến cùng lúc rồi giải thích. Cả hai có thể thấy ghế trống, nhưng chỉ người được hệ thống xác nhận mới giữ được ghế. Sau đó mình mở một câu tương tự để xem lớp đã hiểu chưa.
 
 [11_poll] Bình chọn nhanh (Poll)
 Muốn hỏi nhanh ý kiến cả lớp mà không chấm điểm thì chọn Bình chọn nhanh. Sinh viên bấm chọn trên điện thoại là thanh phần trăm cập nhật theo.
 
 [13_projector] Màn hình máy chiếu
-đây là màn hình riêng để chiếu lên bảng. Chỉ hiện đúng slide, mã QR điểm danh
+Đây là màn hình riêng để chiếu lên bảng, chỉ hiện đúng slide đang giảng, mã QR và kết quả khi giáo viên cho phép, giấu hoàn toàn ghi chú riêng và bảng điều khiển.
 
 [14_exit_end] Phiếu cuối buổi & Kết thúc phiên
 Trước khi kết thúc có chức năng Phiếu cuối buổi để sinh viên hỏi chỗ nào chưa rõ. xong thì bấm kết thúc, app tự lưu hết dữ liệu buổi học lại.
@@ -42,5 +48,7 @@ Trước khi kết thúc có chức năng Phiếu cuối buổi để sinh viên
 báo cáo có số người học, tỉ lệ làm đúng, câu nào sai nhiều, và có nút AI tóm tắt phản hồi lớp để gom câu hỏi, chỉ ra phần lớp hay vướng. trang Lớp học phần có bảng chuyên cần theo mã số sinh viên, có thể tải file CSV về.
 
 [16_admin_multitenant] Trang Quản trị nhiều trường
-Nếu nhiều trường dùng chung thì có riêng trang Quản trị.coi được tình trạng máy chủ, nối với Moodle hay Canvas, tạo thêm trường mới, thêm giáo viên. 
-em xin hết
+Nếu nhiều trường dùng chung thì có riêng trang Quản trị, coi được tình trạng máy chủ, nối với Moodle hay Canvas, tạo thêm trường mới, thêm giáo viên.
+
+[17_architecture] Hai quyết định kiến trúc chính & Kết thúc
+Cuối cùng, về mặt kiến trúc, hệ thống giải quyết hai điểm chính: thứ nhất, đồng bộ ba giao diện bằng cách nhận thao tác qua HTTP, lưu vào SQLite rồi đẩy trạng thái mới xuống từng màn hình qua SSE theo thời gian thực. Thứ hai, toàn bộ việc kiểm tra quyền đều làm ở phía server bằng cookie có chữ ký và lọc sẵn dữ liệu theo vai trò trước khi gửi, nên điện thoại và máy chiếu không thể xem lén ghi chú hay slide chưa công bố. Em xin hết, cảm ơn thầy và các bạn đã lắng nghe.

@@ -380,6 +380,26 @@ async function studio(auth) {
     </div>`;
   }
 
+
+  async function renderPptxText(panel, slide, sourceId, position) {
+    try {
+      const boxes = await api('/pptx-source/' + sourceId + '/slides/' + position);
+      if (!panel.isConnected) return;
+      const edits = new Map(slide.pptxEdits ?? []);
+      panel.innerHTML = boxes.map(({ name, paragraphs }) =>
+        `<fieldset><legend>${enc(name)}</legend>
+          ${paragraphs.map(({ text, runs }, paragraph) => `
+            ${runs.length > 1 ? `<p class="muted">${enc(text)}</p>` : ''}
+            ${runs.map(({ id, text: original }, run) => `
+              <label>${runs.length === 1 ? 'Đoạn ' + (paragraph + 1) : 'Đoạn ' + (paragraph + 1) + ', phần ' + (run + 1)}
+                <input data-pptx-run="${id}" maxlength="4000" value="${enc(edits.get(id) ?? original)}">
+              </label>`).join('')}`).join('')}
+        </fieldset>`).join('') || '<p class="muted">Slide này không có hộp chữ chỉnh được.</p>';
+    } catch (error) {
+      if (panel.isConnected) panel.textContent = error.message;
+    }
+  }
+
   function renderInspector() {
     const item = current();
     const chosen = new Set(item.quiz?.sourceIds ?? [item.id]);
@@ -387,26 +407,31 @@ async function studio(auth) {
     const node = document.querySelector('#inspector');
     const expanded = new Set([...node.querySelectorAll('details[open]')].map((panel) => panel.dataset.section));
     const open = (section) => expanded.has(section) ? 'open' : '';
-    node.innerHTML = `<div class="section-head"><h2>Chỉnh sửa slide</h2><button class="danger-outline" data-action="remove" ${deck.slides.length === 1 ? 'disabled' : ''}>Xóa slide</button></div>
+    const native = Boolean(deck.pptxSource);
+    node.innerHTML = `<div class="section-head"><h2>Chỉnh sửa slide</h2>${native ? '' : `<button class="danger-outline" data-action="remove" ${deck.slides.length === 1 ? 'disabled' : ''}>Xóa slide</button>`}</div>
       <label>Tên bài giảng<input id="deck-title" maxlength="160" value="${enc(deck.title)}"></label>
       <label>Lớp học phần<select id="deck-course">
         <option value="">Chưa gắn lớp học phần</option>
         ${courses.map(c => `<option value="${enc(c.id)}" ${deck.courseId === c.id ? 'selected' : ''}>${enc(c.code)} · ${enc(c.name)}</option>`).join('')}
       </select></label>
-      <label>Mẫu slide<select data-field="layout">
+      ${native ? `<section class="activity-stack" aria-label="Chỉnh chữ trong PowerPoint">
+        <h3>Chữ trong PowerPoint</h3>
+        <p class="muted">Bản xuất chứa chữ đã sửa. Ảnh xem trước hiển thị slide lúc nhập.</p>
+        <div id="pptx-text-editor" class="activity-stack" aria-live="polite">Đang đọc chữ trong slide…</div>
+      </section>` : `<label>Mẫu slide<select data-field="layout">
         ${Object.entries(layouts).map(([key, label]) => `<option value="${key}" ${item.layout === key ? 'selected' : ''}>${label}</option>`).join('')}
       </select></label>
       <label>Tiêu đề (hỗ trợ LaTeX $...$)<input data-field="title" maxlength="180" value="${enc(item.title)}"></label>
-      <label>Nội dung<textarea rows="5" data-field="body" maxlength="3000" placeholder="Nhập hoặc dán nội dung bài giảng, dùng $x^2$ cho công thức toán">${enc(item.body)}</textarea></label>
+      <label>Nội dung<textarea rows="5" data-field="body" maxlength="3000" placeholder="Nhập hoặc dán nội dung bài giảng, dùng $x^2$ cho công thức toán">${enc(item.body)}</textarea></label>`}
       ${item.powerPoint ? `<label>Cách trình chiếu<select id="powerpoint-layout">
         <option value="original" ${item.powerPoint.show ? 'selected' : ''}>Bố cục gốc</option>
-        <option value="editable" ${!item.powerPoint.show ? 'selected' : ''}>Nội dung chỉnh sửa</option>
+        <option value="editable" ${!item.powerPoint.show ? 'selected' : ''}>${native ? 'Văn bản đã trích' : 'Nội dung chỉnh sửa'}</option>
       </select></label>` : ''}
       <details class="fold-section" data-section="notes" ${open('notes')}>
         <summary>Ghi chú riêng</summary>
         <label>Ghi chú thuyết trình<textarea rows="3" data-field="notes" maxlength="3000">${enc(item.notes)}</textarea></label>
       </details>
-      <details class="fold-section" data-section="rewrite" ${open('rewrite')}>
+      ${native ? '' : `<details class="fold-section" data-section="rewrite" ${open('rewrite')}>
         <summary>${icon('sparkle')}Biên tập bằng AI</summary>
         <div class="activity-stack">
         <label>AI biên tập<select id="rewrite-mode">
@@ -415,7 +440,7 @@ async function studio(auth) {
         </select></label>
         <button class="ai-btn" data-action="rewrite">${icon('sparkle')}Biên tập bằng AI</button>
         </div>
-      </details>
+      </details>`}
       <details class="fold-section" data-section="quiz" ${open('quiz')}>
         <summary>Quiz trên slide này</summary>
         <div class="activity-stack">
@@ -426,9 +451,11 @@ async function studio(auth) {
         ${quizEditor(item)}
         </div>
       </details>`;
+    if (native) void renderPptxText(node.querySelector('#pptx-text-editor'), item, deck.pptxSource.id, index);
   }
 
   function render() {
+    document.querySelector('[data-action="add"]').hidden = Boolean(deck.pptxSource);
     update('#library-list', libraryHtml());
     renderPreview();
     renderInspector();
@@ -455,7 +482,12 @@ async function studio(auth) {
     if (target.id === 'deck-title') deck.title = target.value;
     else if (target.id === 'deck-course') deck.courseId = target.value || null;
     else if (target.id === 'powerpoint-layout' && item.powerPoint) item.powerPoint.show = target.value === 'original';
-    else if (target.dataset.field) {
+    else if (target.dataset.pptxRun !== undefined) {
+      const edits = new Map(item.pptxEdits ?? []);
+      edits.set(Number(target.dataset.pptxRun), target.value);
+      item.pptxEdits = Array.from(edits);
+      unapproveSources(item.id);
+    } else if (target.dataset.field) {
       item[target.dataset.field] = target.value;
       if (['title', 'body'].includes(target.dataset.field)) unapproveSources(item.id);
     } else if (target.dataset.quiz === 'multiple') {
@@ -547,12 +579,14 @@ async function studio(auth) {
         render();
         break;
       case 'add':
+        if (deck.pptxSource) return;
         if (deck.slides.length === 40) return show('Mỗi bài có tối đa 40 slide.', true);
         deck.slides.splice(++index, 0, blankSlide());
         mark();
         render();
         break;
       case 'remove': {
+        if (deck.pptxSource) return;
         if (!window.confirm('Xóa slide này khỏi bản đang soạn?')) return;
         deck.slides.splice(index, 1);
         const affected = [];
@@ -622,6 +656,7 @@ async function studio(auth) {
         });
         break;
       case 'rewrite': {
+        if (deck.pptxSource) return;
         if (!auth.aiConfigured) return aiPanel.open();
         const mode = document.querySelector('#rewrite-mode').value;
         work(button, async () => {
@@ -724,8 +759,14 @@ async function studio(auth) {
       document.querySelector('#save-status').textContent = 'Đang đọc và dựng slide PowerPoint…';
       try {
         const result = await api('/import/pptx', { method: 'POST', file, signal: AbortSignal.timeout(90_000) });
-        useNew({ title: file.name.slice(0, -5).trim().slice(0, 160) || 'Bài giảng nhập', slides: result.slides });
-        show(result.originalLayout
+        useNew({
+          title: file.name.slice(0, -5).trim().slice(0, 160) || 'Bài giảng nhập',
+          slides: result.slides,
+          ...(result.pptxSource && { pptxSource: result.pptxSource })
+        });
+        show(!result.pptxSource
+          ? `Đã nhập ${result.slides.length} slide. Bản xuất sẽ dùng mẫu PowerPoint cơ bản.`
+          : result.originalLayout
           ? `Đã nhập ${result.slides.length} slide theo bố cục PowerPoint.`
           : result.layoutReason === 'quota'
             ? `Đã nhập ${result.slides.length} slide dạng chỉnh sửa vì kho hình ảnh đã gần đầy.`

@@ -1,19 +1,26 @@
-# NMPM chạy sẵn trên Windows 64-bit
+# Hướng dẫn chạy NMPM trên Windows x64
 
-Giải nén toàn bộ ZIP vào một thư mục bạn có quyền ghi. Chạy `.\Mo-NMPM.cmd` hoặc bấm đúp **Mo-NMPM.cmd**. Nút mở một cửa sổ CMD riêng, chọn địa chỉ LAN nếu có và mở trang web.
+## Khởi động
 
-Lần đầu, đăng ký tài khoản trên máy chạy NMPM rồi đăng nhập. Soạn bài và mở phiên tại trang quản lý. Báo cáo và Cài đặt AI nằm trong menu tài khoản. Điện thoại cùng mạng có thể quét QR khi giảng viên mở phiên.
+1. Giải nén toàn bộ gói Windows vào thư mục có quyền ghi rồi chạy `Mo-NMPM.cmd`. Gói dùng Node.js đi kèm. Nếu chạy từ mã nguồn, cài Node.js 24 trở lên, chạy `npm ci` rồi dùng cùng tệp CMD hoặc `npm run lan`.
+2. Trên máy chạy NMPM, đăng ký tài khoản giảng viên đầu tiên rồi đăng nhập. Dùng bài mẫu **Hai người, một chỗ ngồi** để thử trước khi tải bài của mình.
+3. Kết nối laptop và hai điện thoại vào cùng mạng nội bộ. Sau khi bấm **Bắt đầu phiên**, chọn **Mở màn hình chiếu** rồi đưa tab đó sang màn hình riêng. Quét QR vào phiên trên hai điện thoại hoặc mở liên kết tham gia trực tiếp.
+4. Nếu QR chứa `localhost` hoặc `127.0.0.1`, mở lại NMPM ở chế độ LAN để dùng địa chỉ IPv4 của máy chủ. Nếu có nhiều card mạng, đặt `LAN_IP` trong `.env` cạnh tệp CMD. Mạng cần cho phép điện thoại kết nối tới IP và cổng của NMPM trên laptop.
 
-Trong **Công cụ soạn bài**, chọn **Nhập PDF** để giữ nguyên bố cục từng trang slide (xuất từ PowerPoint, Google Slides hoặc Canva sang PDF, tối đa 40 trang) mà không cần cài PowerPoint hay LibreOffice. Ngoài ra vẫn có thể chọn **Nhập PowerPoint** (`.pptx`) để nhập văn bản, ảnh, biểu đồ dạng chỉnh sửa (và tự tận dụng LibreOffice nếu máy có cài sẵn). Chọn **Lưu bài** hoặc **Bắt đầu phiên** khi đã thấy slide trong phần xem trước.
+## Chuẩn bị bài giảng và AI
 
-Bấm **Kết thúc phiên** để lưu dữ liệu. Khi tài khoản chính hoặc giảng viên trên máy chủ kết thúc phiên, máy chủ và CMD của NMPM tự đóng sau khi các phiên đang dùng đều kết thúc. Mở lại cùng lệnh để xem báo cáo hoặc bắt đầu buổi mới. Các chế độ cùng dùng thư mục `data`.
+- Trong **Công cụ soạn bài**, chọn **Nhập PDF** để giữ bố cục từng trang qua PDF.js. Giới hạn là 24 MiB và 40 trang.
+- Với **Nhập PowerPoint**, Studio có thể lưu tệp gốc và cho sửa văn bản, ghi chú rồi chọn **Xuất PowerPoint (.pptx)**. Ảnh bố cục xem trước là ảnh tại thời điểm nhập. Bộ kết xuất dùng LibreOffice nếu tìm thấy bản cài đặt hoặc runtime tương thích. Gói tạo từ script hiện tại chứa Node.js, llama.cpp, PDF.js và KaTeX. Với máy chưa có bộ kết xuất PowerPoint, có thể chiếu bằng bản PDF.
+- Trong **Cài đặt AI**, chọn **llama.cpp portable** và dùng model đã cài hoặc tải một lần khi có Internet. Model Qwen 1.5B khoảng 1,12 GB và bản 0.5B khoảng 491 MB. NMPM kiểm tra tệp và lưu trong `data/models/`. Model đã tải có thể dùng ngoại tuyến. Chọn **Thử cấu hình đã lưu** trước buổi demo.
+- Các nguồn khác gồm Ollama đã cài riêng, Ollama Cloud, OpenAI, OpenRouter và cấu hình do máy chủ cung cấp. API key nhập trong giao diện chỉ dùng trong lần chạy máy chủ hiện tại.
+- Nhập chủ đề, đối tượng và số slide để AI tạo bản nháp. Chọn một hoặc nhiều slide làm nguồn quiz, kiểm tra câu hỏi, đáp án và lời giải, rồi bấm **Duyệt quiz** và **Lưu bài**.
 
-Trên máy chủ, mở menu tài khoản chính và chọn **Sao lưu dữ liệu**. Để chuyển sang máy khác, giải nén một bản NMPM mới, mở `Mo-NMPM.cmd` rồi chọn **Khôi phục bản sao lưu** trước khi đăng ký tài khoản. Tệp chứa dữ liệu lớp học và thông tin đăng nhập đã băm. Lưu tệp ở nơi chỉ người quản trị truy cập.
+## Trình bày và lưu kết quả
 
-Trong giờ học, dùng phím mũi tên trái/phải trên màn hình giảng viên. Nút **Toàn màn hình** nằm trên cửa sổ máy chiếu. Giảng viên mở **Phiếu cuối buổi** trong mục **Tương tác** và xem phản hồi trong báo cáo. Nếu điện thoại mất mạng khi nộp quiz, chờ kết nối lại rồi bấm **Thử lại** nếu biên nhận còn chờ.
+1. Chuyển slide trên laptop, rồi cho một điện thoại xem lại slide cũ và bấm **Về bài giảng**. Đối chiếu ghi chú riêng trên laptop với màn hình chiếu và điện thoại.
+2. Mở quiz, nộp từ hai điện thoại, đóng quiz rồi công bố kết quả. Nếu điện thoại mất mạng khi gửi, chờ kết nối lại và bấm **Thử lại** khi biên nhận còn chờ. Giảng viên có thể dùng phần trăm chọn sai để giảng lại và mở câu hỏi tương tự.
+3. Mở **Phiếu cuối buổi** trong mục **Tương tác lớp học** nếu cần. Bấm **Kết thúc phiên** để lưu báo cáo. Khi dùng lệnh Windows ở chế độ quản lý, máy chủ và CMD chỉ tự đóng sau phiên cuối theo điều kiện của launcher. Mở lại lệnh để xem báo cáo hoặc bắt đầu buổi mới.
 
-Gói có sẵn Node.js, thư viện (gồm PDF.js để dựng slide PDF ngoại tuyến) và llama.cpp Windows x64, không cần đính kèm LibreOffice. Với mạng quản lý bởi trường hoặc cơ quan, điện thoại và máy giảng viên cần được phép truy cập lẫn nhau.
+## Chuyển dữ liệu
 
-Trong **Cài đặt AI**, chọn **llama.cpp portable**. Bản Qwen 1.5B tải khoảng 1,12 GB và là lựa chọn mặc định khi đủ RAM. Bản 0.5B tải khoảng 491 MB. NMPM kiểm tra checksum và lưu model trong `data/models`. Từ lần sau AI local dùng được offline. 
-
-Các nguồn trả phí gồm Ollama Cloud, OpenAI và OpenRouter. API key nhập trong giao diện chỉ dùng trong lần chạy máy chủ hiện tại. Nếu đã có Ollama riêng, có thể chọn nguồn đó trong cùng màn hình.
+Từ menu của tài khoản chính trên máy chủ, chọn **Sao lưu dữ liệu**. Tại máy mới, mở NMPM với cơ sở dữ liệu trống và chọn **Khôi phục bản sao lưu** trước khi đăng ký tài khoản. Bản sao lưu có dữ liệu lớp học và mật khẩu đã băm, nên lưu ở nơi quản trị viên được phép truy cập. Chép riêng model GGUF nếu muốn dùng lại trên máy mới và cấu hình lại API key nếu dùng nguồn trả phí.

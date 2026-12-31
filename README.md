@@ -1,28 +1,27 @@
 # Lớp Học Live (NMPM)
 
-Ứng dụng web trình chiếu giảng dạy tương tác thời gian thực tích hợp Trợ lý AI — chạy gọn từ laptop cá nhân của giảng viên cho đến máy chủ trường học và mô hình SaaS đa trường.
+> Ứng dụng trình chiếu giảng dạy tương tác thời gian thực tích hợp Trợ lý AI — Node.js `>= 24` (ESM, `node:sqlite`, `node:http`, `node:test`) · **44/44** kiểm thử tự động · [Giấy phép MIT](LICENSE)
 
-> **Video demo toàn bộ tính năng (2 màn hình Giảng viên & Điện thoại Sinh viên, có thuyết minh):**
-> [demo/NMPM-Full-Feature-Demo.mp4](demo/NMPM-Full-Feature-Demo.mp4) (`1600×900 HD`, `3 phút 57 giây`)
+Lớp Học Live là đồ án về trình chiếu giảng dạy tương tác có AI hỗ trợ. Giảng viên soạn và điều khiển bài giảng, máy chiếu hiển thị nội dung chung, sinh viên theo dõi và tương tác trên điện thoại. Giảng viên dùng kết quả quiz và phản hồi của lớp để quyết định nội dung cần giảng lại.
 
----
+[**Video demo**](demo/NMPM-Full-Feature-Demo.mp4) dài **5 phút 15 giây**, độ phân giải **2560 × 1440**, 30 fps. Phần giảng dạy hiển thị đồng thời màn hình giảng viên, máy chiếu và hai điện thoại giả lập. Video dùng bản thu của tác giả và 61 mục phụ đề tiếng Việt.
 
 ## Tính năng nổi bật
 
 ### 1. Soạn bài giảng & Trợ lý AI
-- **Nhập PDF giữ nguyên 100% bố cục gốc ngoại tuyến:** Xử lý trực tiếp trên trình duyệt bằng `pdfjs-dist` cục bộ, không cần cài PowerPoint hay LibreOffice.
-- **Nhập & Xuất PowerPoint (`.pptx`) cơ bản:** Đọc văn bản, ghi chú thuyết trình, ảnh, biểu đồ để chỉnh sửa trực tiếp trong Studio và xuất lại thành tệp `.pptx` chuẩn OpenXML 16:9 bằng module `src/pptx-basic.js` ngay trong menu **Công cụ soạn bài** (bên cạnh **Nhập PDF** và **Tạo với AI**).
+- **Nhập PDF ngoại tuyến.** PDF.js dựng ảnh cho từng trang để giữ bố cục và trích văn bản làm nguồn cho quiz. Tệp PDF tối đa 24 MiB và 40 trang.
+- **Chỉnh sửa và xuất PowerPoint (`.pptx`):** Khi nhập một gói PPTX chuẩn, Studio lưu tệp gốc. Sửa từng đoạn chữ hoặc ghi chú rồi chọn **Xuất PowerPoint (.pptx)** để giữ kích thước slide, định dạng chữ, hình và chủ đề của tệp gốc. Xem trước dùng ảnh dựng lúc nhập nếu có bộ kết xuất. Bài tạo mới trong Studio xuất theo mẫu 16:9.
 - **Công thức toán học LaTeX ngoại tuyến:** Hiển thị sắc nét bằng `KaTeX` phục vụ cục bộ, tuân thủ CSP chặt.
-- **Trợ lý AI linh hoạt (Local & Cloud):** Tạo bài giảng nháp, biên tập nội dung slide, tự sinh câu hỏi trắc nghiệm bám sát slide nguồn và **AI tóm tắt phản hồi lớp** sau buổi học. Hỗ trợ chạy cục bộ (`llama.cpp portable`, `Ollama`) lẫn API đám mây (`OpenAI`, `OpenRouter`, `Ollama Cloud`). Mọi câu hỏi AI sinh ra luôn ở trạng thái **Bản nháp · Chờ giảng viên duyệt**.
+- **Trợ lý AI cục bộ hoặc qua API.** Tạo bài giảng nháp, biên tập slide soạn trong Studio, tạo quiz từ slide nguồn và tóm tắt phản hồi lớp sau buổi học. Hỗ trợ chạy cục bộ (`llama.cpp portable`, `Ollama`) lẫn API đám mây (`OpenAI`, `OpenRouter`, `Ollama Cloud`). Câu hỏi AI sinh ra ở trạng thái **Bản nháp · Chờ giảng viên duyệt**. Chế độ giữ PPTX gốc hỗ trợ sửa chữ và ghi chú trực tiếp, đồng thời cho phép dùng slide đã nhập làm nguồn tạo quiz AI.
 
-### 2. Trình chiếu đồng bộ 3 màn hình theo thời gian thực (SSE)
+### 2. Trình chiếu đồng bộ ba giao diện theo thời gian thực (SSE)
 - **Giảng viên (`/host/:code`):** Chuyển slide, ghi chú riêng, **vẽ bút / tô sáng trực tiếp lên slide**, quản lý phòng chờ, chiếu câu hỏi sinh viên lên bảng.
 - **Máy chiếu (`/project/:code`):** Giao diện sạch riêng cho giảng đường (chỉ hiện nội dung công khai, QR và kết quả đã công bố).
-- **Sinh viên di động (`/join`):** Vào lớp bằng mã 6 ký tự hoặc quét QR, tự đồng bộ slide & nét vẽ, bấm **Em hiểu / Em chưa rõ**, **Giơ tay**, gửi câu hỏi Q&A, làm **Hoạt động nhóm** và gửi **Phiếu cuối buổi**.
+- **Sinh viên di động (`/join`):** Vào lớp bằng mã 6 ký tự hoặc quét QR, tự đồng bộ slide và nét vẽ, xem lại slide đã công bố hoặc bấm **Về bài giảng**, bấm **Em hiểu / Em chưa rõ**, **Giơ tay**, gửi câu hỏi Q&A, làm **Hoạt động nhóm** và gửi **Phiếu cuối buổi**.
 
 ### 3. Tương tác lớp học & Điểm danh chống gian lận
 - **Điểm danh QR xoay vòng mỗi 20 giây + MSSV:** Mã QR và chuỗi 6 ký tự liên tục tự đổi để hạn chế điểm danh hộ.
-- **Quiz 1 đáp án & Nhiều đáp án đúng (Multi-select):** Chống nộp trùng, giữ biên nhận khi rớt mạng, quản lý **Ngân hàng câu hỏi** và nhiều lượt trên cùng slide.
+- **Quiz một hoặc nhiều đáp án đúng.** Giảng viên thực hiện riêng ba thao tác **Mở quiz**, **Đóng quiz** và **Công bố kết quả**. Hệ thống giữ biên nhận khi mất kết nối, chống tính trùng và hỗ trợ nhiều lượt trên cùng slide.
 - **Bình chọn nhanh (Quick Poll) & Đám mây từ (Word Cloud):** Cập nhật biểu đồ phần trăm và trọng số từ khóa tức thì.
 - **Lớp học phần & Báo cáo CSV (`/courses`, `/report/:code`):** Tự tổng hợp buổi học, tỷ lệ làm đúng, câu sai nhiều, bảng tỷ lệ chuyên cần theo MSSV và xuất file CSV.
 
@@ -30,7 +29,7 @@
 - **Quản trị trường (`/admin`):** Quản lý giảng viên (tạo/khóa/đặt lại mật khẩu/hạn mức AI tháng), đổi mã mời động.
 - **Đa trường (Multi-tenant) & White-label:** Tách không gian trường, màu thương hiệu, hạn mức giảng viên theo từng đơn vị.
 - **Gói cước & Thanh toán (`/billing`):** Tích hợp Webhook ký `HMAC-SHA256` và cổng **VNPay 2.1.0** ký `HMAC-SHA512` (kèm trang xác nhận thử nghiệm `/billing/pay/:id` khi chưa cấu hình khóa VNPay thật).
-- **Tích hợp doanh nghiệp:** Object Storage S3/MinIO (AWS SigV4), Redis Pub/Sub Event Bus, SSO OIDC (PKCE + JWKS RS256), LMS chuẩn **LTI 1.3** (Moodle / Canvas + AGS Grade Sync), **Audit Log**, ẩn danh dữ liệu sinh viên cuối kỳ (NĐ 13/2023/NĐ-CP), **PWA** và **PowerPoint Add-in Manifest** (`/api/addin/manifest.xml`).
+- **Tích hợp doanh nghiệp:** Object Storage S3/MinIO (AWS SigV4), Redis Pub/Sub Event Bus, SSO OIDC (PKCE + JWKS RS256), LMS chuẩn **LTI 1.3** (Moodle / Canvas + AGS Grade Sync), **Audit Log**, ẩn danh dữ liệu sinh viên từ các phiên cũ, **PWA** và **PowerPoint Add-in Manifest** (`/api/addin/manifest.xml`).
 - **Sao lưu & Khôi phục JSON:** Lưu trữ toàn bộ dữ liệu lớp học, hình ảnh và bảng SaaS, tương thích ngược với bản sao lưu cũ.
 
 ---
@@ -49,7 +48,7 @@ Mở [http://127.0.0.1:3000](http://127.0.0.1:3000), đăng ký tài khoản qu�
 Các lệnh hữu ích:
 - `npm run dev` — Chạy chế độ tự tải lại khi sửa mã.
 - `npm run lan` (hoặc bấm đúp `Mo-NMPM.cmd` trên Windows) — Tự chọn IP LAN để sinh viên dùng điện thoại cùng Wi-Fi quét QR.
-- `npm test` — Chạy toàn bộ bộ kiểm thử tự động (**37/37** ca kiểm thử).
+- `npm test` — Chạy bộ kiểm thử tự động. Lần chạy xác minh ngày 31/12/2026 đạt **44/44** ca.
 - `npm run benchmark` — Chạy kiểm thử tải đồng thời (mặc định 150 sinh viên/phòng).
 
 ### Cách 2 — Chạy bằng Docker Compose (Node.js + Redis + MinIO)
@@ -61,13 +60,17 @@ docker compose up -d --build
 
 Ứng dụng chạy tại `http://localhost:3000` (MinIO Console tại `http://localhost:9001`). Xem cấu hình đầy đủ trong [.env.example](.env.example).
 
-### Cách 3 — Đóng gói bản Windows Portable
+### Cách 3 — Chạy bản Windows Portable hoặc tự đóng gói
 
-Xem hướng dẫn chi tiết trong [HUONG-DAN-CHAY.md](HUONG-DAN-CHAY.md) và [docs/TIEN-DO-VA-BAN-GIAO.md](docs/TIEN-DO-VA-BAN-GIAO.md):
+Nếu tải gói chạy sẵn **`NMPM-Chay-Thu-Gon.zip`** từ mục **GitHub Releases**, chỉ cần giải nén vào thư mục có quyền ghi và nhấp đúp **`Mo-NMPM.cmd`** (đã kèm sẵn Node.js và thư viện, không cần cài đặt).
+
+Để tự dựng gói đầy đủ từ mã nguồn hiện tại, dùng Windows x64, Node.js 24 trở lên, thư viện theo lockfile và runtime `llama.cpp` trong `runtime/llama/`. Truyền tệp giấy phép của đúng phiên bản Node.js đang dùng.
 
 ```powershell
 npm run package:windows -- "<đường dẫn LICENSE của Node.js>"
 ```
+
+Script đóng gói Node.js, llama.cpp, PDF.js và KaTeX. Ảnh xem trước bố cục PowerPoint dùng bộ kết xuất nếu máy chủ có LibreOffice hoặc runtime tương thích. Có thể nhập PDF để chiếu theo bố cục trang trên máy chưa có bộ kết xuất. Các ZIP cũ trong `dist/` có trước các thay đổi PowerPoint và video hiện tại. Xem [hướng dẫn chạy Windows](HUONG-DAN-CHAY.md).
 
 ---
 
@@ -101,7 +104,8 @@ NMPM/
 │   ├── quiz-rounds.js          # Vòng đời quiz (đơn & nhiều đáp án), ngân hàng câu hỏi
 │   ├── activities.js           # Q&A, giơ tay, phòng chờ, hoạt động nhóm, nét vẽ, phiếu cuối buổi
 │   ├── authoring.js            # Nhập PPTX & chuẩn hóa bản nháp AI
-│   ├── pptx-basic.js           # Đọc, tạo mới, chỉnh sửa và xuất tệp .pptx cơ bản (OpenXML 16:9)
+│   ├── pptx-basic.js            # Đọc/chỉnh PPTX cơ bản và xuất bài mới theo mẫu 16:9
+│   ├── pptx-original.js         # Áp dụng chỉnh sửa chữ và ghi chú vào tệp PPTX gốc
 │   ├── ai-client.js            # Client JSON AI (llama.cpp, Ollama, OpenAI, OpenRouter)
 │   ├── ai-settings.js          # Hồ sơ cấu hình AI theo từng giảng viên
 │   ├── llama-portable.js       # Quản lý vòng đời llama.cpp portable & tải model GGUF
@@ -113,7 +117,7 @@ NMPM/
 │   ├── sso-oidc.js             # Đăng nhập SSO OIDC (PKCE + JWKS RS256)
 │   ├── lti-13.js               # Tích hợp LMS LTI 1.3 & đồng bộ điểm AGS
 │   ├── ai-stage2.js            # AI tóm tắt phản hồi lớp & hạn mức lượt AI hàng tháng
-│   └── saas-stage3.js          # Multi-tenant, gói cước, VNPay 2.1.0, Audit Log & ẩn danh NĐ 13
+│   └── saas-stage3.js          # Đa trường, thanh toán, nhật ký và ẩn danh
 ├── public/                     # Giao diện frontend (HTML/CSS/ES Modules, không cần build)
 │   ├── app.js                  # Studio, Host, Projector, Student, Report
 │   ├── stage1-views.js         # Giao diện Lớp học phần, Quản trị trường & Thanh toán VNPay
@@ -123,10 +127,10 @@ NMPM/
 │   ├── ai-panel.js             # Hộp thoại cài đặt nguồn AI
 │   ├── styles.css              # Hệ thống thiết kế thương mại giáo dục responsive
 │   └── manifest.webmanifest, sw.js, icon.svg  # Tài nguyên PWA
-├── test/                       # 12 bộ kiểm thử tự động (37/37 ca đạt)
+├── test/                       # 12 tệp kiểm thử tự động
 ├── scripts/                    # Launcher LAN/Windows, đóng gói ZIP & load-test 150 SV
-├── demo/                       # Video demo chính thức & kịch bản thuyết minh
-├── docs/                       # Báo cáo đồ án, nhật ký tiến độ & lịch sử bản vá
+├── demo/                       # Video demo, bản thu, phụ đề và kịch bản
+├── docs/                       # Đề bài, báo cáo kỹ thuật và lịch sử bản vá
 ├── AI_LOG.md                   # Nhật ký minh bạch việc sử dụng AI & kiểm chứng
 ├── HUONG-DAN-CHAY.md           # Hướng dẫn vận hành gói Windows
 ├── Dockerfile & docker-compose.yml
@@ -135,10 +139,11 @@ NMPM/
 
 ---
 
-## Tài liệu liên quan
+## Hồ sơ đồ án
 
-- **Nhật ký sử dụng AI & kiểm chứng:** [AI_LOG.md](AI_LOG.md)
-- **Tiến độ & tài liệu bàn giao:** [docs/TIEN-DO-VA-BAN-GIAO.md](docs/TIEN-DO-VA-BAN-GIAO.md)
-- **Hướng dẫn chạy gói Windows:** [HUONG-DAN-CHAY.md](HUONG-DAN-CHAY.md)
-- **Báo cáo đồ án cuối kỳ:** [docs/report/Do_an_cuoi_ky_Trinh_chieu_tuong_tac_AI.pdf](docs/report/Do_an_cuoi_ky_Trinh_chieu_tuong_tac_AI.pdf)
-- **Video demo sản phẩm:** [demo/NMPM-Full-Feature-Demo.mp4](demo/NMPM-Full-Feature-Demo.mp4)
+- [Đề bài và tiêu chí demo cuối kỳ](docs/report/Do_an_cuoi_ky_Trinh_chieu_tuong_tac_AI.pdf)
+- [Báo cáo kỹ thuật và bàn giao](docs/TIEN-DO-VA-BAN-GIAO.md) có bảng đối chiếu tiêu chí, mốc demo, quyết định kiến trúc và kết quả kiểm chứng.
+- [Nhật ký sử dụng AI và kiểm chứng](AI_LOG.md)
+- [Hướng dẫn chạy gói Windows](HUONG-DAN-CHAY.md)
+- [Video demo](demo/NMPM-Full-Feature-Demo.mp4) và [phụ đề tiếng Việt](demo/Voice.srt)
+- [Giấy phép mã nguồn (MIT)](LICENSE)

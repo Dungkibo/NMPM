@@ -6,10 +6,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import QRCode from 'qrcode';
 import { importPptx, mediaType } from './authoring.js';
 import { createPptxBuffer, readPptxBuffer } from './pptx-basic.js';
+import { exportOriginalPptx, getOriginalPptxText, inspectOriginalPptx } from './pptx-original.js';
 import { createAiSettings } from './ai-settings.js';
 import { createPortableLlama } from './llama-portable.js';
 import { createClassroom } from './classroom.js';
-import { AppError, fields, slide } from './decks.js';
+import { AppError, fields, maxPptxFileBytes, pptxMime, slide } from './decks.js';
 import { backupLimit } from './backup.js';
 import { renderPowerPoint } from './powerpoint-layout.js';
 import { createS3MediaStore } from './media-store.js';
@@ -19,7 +20,6 @@ import { createOidcSso } from './sso-oidc.js';
 const publicDir = new URL('../public/', import.meta.url);
 const pdfjsDir = fileURLToPath(new URL('../node_modules/pdfjs-dist/', import.meta.url));
 const katexDir = fileURLToPath(new URL('../node_modules/katex/dist/', import.meta.url));
-const maxPptx = 24 * 1024 * 1024;
 const maxPdfImport = 26 * 1024 * 1024;
 const maxPdfMedia = 12 * 1024 * 1024;
 const assetTypes = {
@@ -825,11 +825,18 @@ export async function createApp({
       if (method === 'GET') return json(res, classroom.getDeck(deckMatch[1], id));
       if (method === 'PUT') return json(res, classroom.saveDeck(deckMatch[1], await readJson(req), id));
     }
+    const pptxTextMatch = pathname.match(/^\/api\/pptx-source\/([0-9a-f-]{36})\/slides\/([0-9]{1,2})$/);
+    if (pptxTextMatch && method === 'GET') {
+      const { id } = requireHost(req);
+      const source = await classroom.mediaAsync(pptxTextMatch[1], id, true);
+      return json(res, await getOriginalPptxText(source.data, Number(pptxTextMatch[2])));
+    }
     const deckPptxMatch = pathname.match(/^\/api\/decks\/([a-z0-9-]+)\/pptx$/);
     if (deckPptxMatch && method === 'GET') {
       const teacher = requireHost(req);
       const deck = classroom.getDeck(deckPptxMatch[1], teacher.id);
-      const buffer = createPptxBuffer({
+      const source = deck.pptxSource && await classroom.mediaAsync(deck.pptxSource.id, teacher.id, true);
+      const buffer = source ? await exportOriginalPptx(source.data, deck.slides) : createPptxBuffer({
         title: deck.title,
         author: teacher.name ?? '',
         slides: deck.slides.map(({ layout, title, body, notes }) => ({
@@ -843,7 +850,7 @@ export async function createApp({
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'bai-giang';
       res.writeHead(200, {
-        'Content-Type': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        'Content-Type': pptxMime,
         'Content-Disposition': `attachment; filename="${safeName}.pptx"`,
         'Content-Length': buffer.length
       });
@@ -858,10 +865,10 @@ export async function createApp({
 
     if (pathname === '/api/import/pptx' && method === 'POST') {
       const { id: owner } = requireHost(req);
-      if (req.headers['content-type'] !== 'application/vnd.openxmlformats-officedocument.presentationml.presentation') {
+      if (req.headers['content-type'] !== pptxMime) {
         throw new AppError(415, 'Chọn một tệp .pptx.');
       }
-      const buffer = await bytes(req, maxPptx);
+      const buffer = await bytes(req, maxPptxFileBytes);
       const entries = [];
       const slides = await importPptx(buffer, {
         addImage(mime, data) {
@@ -870,15 +877,17 @@ export async function createApp({
           return id;
         }
       });
+      let pptxSource;
       try {
-        const basic = await readPptxBuffer(buffer);
-        for (let i = 0; i < slides.length && i < basic.slides.length; i++) {
-          if (!slides[i].notes && basic.slides[i].notes) {
-            slides[i].notes = basic.slides[i].notes.slice(0, 3000);
-          }
-        }
+        const notes = await inspectOriginalPptx(buffer);
+        if (notes.length !== slides.length) throw new Error('Unexpected PowerPoint slide count');
+        slides.forEach((item, index) => { item.notes = notes[index].slice(0, 3000).trim(); });
+        pptxSource = { id: randomUUID(), slideIds: slides.map(item => item.id) };
+        entries.push({ id: pptxSource.id, mime: pptxMime, data: buffer });
       } catch {
-        // Giữ nguyên kết quả importPptx khi tệp không có phần ghi chú chuẩn.
+        // Legacy imports can still provide editable text when the original package cannot be retained.
+        const basic = await readPptxBuffer(buffer).catch(() => null);
+        if (basic) slides.forEach((item, index) => { item.notes = basic.slides[index]?.notes.slice(0, 3000) ?? item.notes; });
       }
       if (res.destroyed) return;
       const disconnect = new AbortController();
@@ -902,14 +911,14 @@ export async function createApp({
           for (const [index, { id, width, height }] of layouts.entries()) {
             slides[index].powerPoint = { id, width, height, show: true };
           }
-          return json(res, { slides, originalLayout: true });
+          return json(res, { slides, originalLayout: true, ...(pptxSource && { pptxSource }) });
         } catch (error) {
           if (error.code !== 'SLIDE_MEDIA_QUOTA') throw error;
           layoutReason = 'quota';
         }
       }
       await classroom.saveMediaAsync(entries, owner);
-      return json(res, { slides, originalLayout: false, layoutReason });
+      return json(res, { slides, originalLayout: false, layoutReason, ...(pptxSource && { pptxSource }) });
     }
     if (pathname === '/api/import/pdf' && method === 'POST') {
       const { id: owner } = requireHost(req);

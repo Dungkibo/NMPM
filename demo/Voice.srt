@@ -1,0 +1,288 @@
+1
+00:00:00,000 --> 00:00:04,780
+Chào thầy và các bạn. Hôm nay mình xin giới
+thiệu về đồ án app Lớp Học.
+
+2
+00:00:05,400 --> 00:00:14,400
+Vào phần đăng nhập đăng ký, đầu tiên giáo viên
+tạo tài khoản rồi đăng nhập vào phần lớp học.
+
+3
+00:00:15,130 --> 00:00:18,750
+Vào mục Lớp học, mình tạo một lớp Phát triển
+ứng dụng Web.
+
+4
+00:00:19,790 --> 00:00:24,890
+Các buổi học được dạy sẽ có điểm danh với bài
+làm của lớp đó sẽ được lưu ở đây.
+
+5
+00:00:26,040 --> 00:00:33,300
+Về phần nhập bài giảng và tạo slide, trong
+chỗ soạn bài, giáo viên có 3 cách tạo bài.
+
+6
+00:00:33,520 --> 00:00:39,040
+Nhập file PDF để app giữ nguyên bố cục với
+hình vẽ cho những file quá phức tạp.
+
+7
+00:00:39,640 --> 00:00:47,240
+Nhập file PowerPoint có sẵn để sửa trực tiếp
+chữ và ghi chú, rồi xuất lại file và vẫn giữ
+
+8
+00:00:47,240 --> 00:00:50,780
+nguyên slide gốc, hoặc tạo mới bằng AI.
+
+9
+00:00:50,780 --> 00:00:55,940
+Giáo viên cũng có thể gõ hoặc dán nội dung
+trực tiếp vào trình soạn bài.
+
+10
+00:00:56,120 --> 00:01:01,770
+AI sẽ hỗ trợ về phần slide LaTeX và quiz
+nhiều đáp án.
+
+11
+00:01:02,170 --> 00:01:06,050
+Bây giờ mình sẽ thêm một slide mới để gõ công
+thức toán LaTeX.
+
+12
+00:01:06,170 --> 00:01:11,410
+Bên dưới thì tạo nhanh câu hỏi trắc nghiệm,
+chọn nhiều đáp án, đánh dấu câu đúng, ghi
+
+13
+00:01:11,410 --> 00:01:12,950
+giải thích rồi lưu bài lại.
+
+14
+00:01:14,810 --> 00:01:17,510
+Phần mô hình AI hỗ trợ soạn bài.
+
+15
+00:01:19,250 --> 00:01:26,150
+Giáo viên có thể nhập chủ đề, đối tượng học
+và số slide để AI tạo một bộ slide nháp, hoặc
+
+16
+00:01:26,150 --> 00:01:29,570
+dùng AI rút gọn, chia slide hoặc gợi ý ghi
+chú.
+
+17
+00:01:29,750 --> 00:01:35,650
+Khi tạo quiz, giáo viên chọn rõ slide làm căn
+cứ để AI sinh câu hỏi bám đúng bài.
+
+18
+00:01:35,650 --> 00:01:48,250
+App chạy được AI ngay trên máy bằng Ollama
+hay llama.cpp cho bảo mật, hoặc nối với
+
+19
+00:01:48,250 --> 00:01:50,910
+OpenAI, OpenRouter, Gemini.
+
+20
+00:01:52,350 --> 00:01:54,830
+Câu hỏi AI tạo ra luôn là bản nháp.
+
+21
+00:01:54,830 --> 00:01:57,750
+Giáo viên sửa lại và duyệt rồi mới đưa vào
+buổi học.
+
+22
+00:01:57,750 --> 00:02:08,630
+Về phần dạy học, giáo viên bấm Bắt đầu phiên
+để dạy.
+
+23
+00:02:08,910 --> 00:02:13,970
+Mã QR code dẫn hẳn vào phiên học, nên sinh
+viên vào muộn vẫn thấy đúng slide đang chiếu.
+
+24
+00:02:14,170 --> 00:02:18,830
+Khi chuyển slide hoặc viết vẽ lên slide thì
+máy chiếu và điện thoại tự động đồng bộ ngay
+
+25
+00:02:18,830 --> 00:02:20,350
+mà không cần tải lại trang.
+
+26
+00:02:20,590 --> 00:02:26,990
+Sinh viên có thể bấm xem lại slide cũ rồi bấm
+Về bài giảng, nhưng không mở được slide chưa
+
+27
+00:02:26,990 --> 00:02:31,010
+công bố và cũng không thấy ghi chú riêng hay
+nút điều khiển của giáo viên.
+
+28
+00:02:31,890 --> 00:02:39,460
+Về phần điểm danh, phần điểm danh mã QR sẽ tự
+đổi sau 20 giây, sinh viên điểm danh xong là
+
+29
+00:02:39,460 --> 00:02:40,520
+có tên trong danh sách.
+
+30
+00:02:41,470 --> 00:02:46,630
+Về phần sinh viên thao tác trên điện thoại,
+khi sinh viên nhập mã số sinh viên và mã lớp
+
+31
+00:02:46,630 --> 00:02:48,910
+thì nút Đã điểm danh ghi nhận.
+
+32
+00:02:49,090 --> 00:02:52,870
+Sinh viên có các chức năng là Em hiểu, giơ
+tay và gửi câu hỏi.
+
+33
+00:02:55,410 --> 00:03:00,210
+Về phần chiếu câu hỏi và mở quiz, câu hỏi
+sinh viên gửi lên mặc định chỉ hiện lên trên
+
+34
+00:03:00,210 --> 00:03:02,630
+máy giáo viên để không làm gián đoạn lớp.
+
+35
+00:03:02,630 --> 00:03:05,310
+Giáo viên chọn mới chiếu lên bảng.
+
+36
+00:03:05,650 --> 00:03:11,230
+Về phần trắc nghiệm, giáo viên tách riêng 3
+bước mở quiz, đóng quiz và công bố kết quả.
+
+37
+00:03:11,510 --> 00:03:15,870
+Lúc đang mở, 2 điện thoại nộp bài được nhưng
+chưa thấy đáp án của nhau.
+
+38
+00:03:16,330 --> 00:03:20,570
+Hệ thống cũng chặn nộp trùng và không nhận
+thêm bài sau khi đã đóng quiz.
+
+39
+00:03:22,950 --> 00:03:29,170
+Về phần chốt bài và công bố kết quả, lớp nộp
+xong thì giáo viên đóng bài rồi mới bấm công bố.
+
+40
+00:03:29,370 --> 00:03:34,730
+Cả 2 màn hình hiện tỷ lệ bao nhiêu phần trăm
+chọn mỗi câu, câu nào đúng và lời giải thích
+
+41
+00:03:34,730 --> 00:03:38,590
+đi kèm để giáo viên quyết định giảng tiếp hay
+dừng lại giải thích thêm.
+
+42
+00:03:38,590 --> 00:03:47,020
+Ví dụ, nếu có 2 bạn chọn “Có” ở câu hỏi về
+ghế A5, mình sẽ dừng lại vẽ 2 yêu cầu giữ ghế
+
+43
+00:03:47,020 --> 00:03:48,500
+đến cùng lúc rồi giải thích.
+
+44
+00:03:48,920 --> 00:03:53,480
+Cả 2 có thể thấy ghế trống nhưng chỉ người
+được hệ thống xác nhận mới giữ được ghế.
+
+45
+00:03:53,800 --> 00:03:57,000
+Sau đó mình mở 1 câu tương tự để xem lớp đã
+hiểu chưa.
+
+46
+00:03:58,560 --> 00:04:03,720
+Về phần bình chọn nhanh, muốn hỏi nhanh ý kiến của
+lớp mà không chấm điểm thì chọn bình chọn nhanh,
+
+47
+00:04:03,820 --> 00:04:07,460
+Sinh viên bấm chọn trên điện thoại là thanh
+phần trăm cập nhật theo.
+
+48
+00:04:07,460 --> 00:04:12,710
+Về phần máy chiếu, đây là màn hình riêng để
+chiếu lên bảng.
+
+49
+00:04:13,230 --> 00:04:18,850
+Chỉ hiện đúng slide đang giảng, mã QR và kết
+quả khi giáo viên cho phép, giấu hoàn toàn
+
+50
+00:04:18,850 --> 00:04:20,530
+ghi chú riêng và bảng điều khiển.
+
+51
+00:04:23,270 --> 00:04:28,590
+Khi kết thúc buổi học, có chức năng Phiếu
+cuối buổi để sinh viên hỏi chỗ nào chưa rõ.
+
+52
+00:04:28,910 --> 00:04:32,510
+Xong thì bấm Kết thúc, app tự lưu hết dữ liệu
+buổi học lại.
+
+53
+00:04:34,420 --> 00:04:40,920
+Về phần báo cáo và chuyên cần, báo cáo có số
+người học, tỷ lệ làm đúng,
+
+54
+00:04:40,920 --> 00:04:45,500
+câu nào sai nhiều, và có nút AI tóm tắt phản
+hồi lớp để gom câu hỏi,
+
+55
+00:04:45,720 --> 00:04:48,440
+chỉ ra phần lớp hay vướng.
+
+56
+00:04:48,440 --> 00:04:51,900
+Trang Lớp học phần có bảng chuyên cần theo
+
+57
+00:04:52,340 --> 00:04:55,860
+mã số sinh viên, có thể tải file CSV về.
+
+58
+00:04:58,290 --> 00:04:59,890
+Về phần quản trị nhiều trường,
+
+59
+00:05:00,110 --> 00:05:04,630
+nếu nhiều trường dùng chung thì có riêng
+trang quản trị coi được tình trạng máy chủ,
+
+60
+00:05:04,870 --> 00:05:09,090
+nối với Moodle hay Canvas, tạo thêm trường
+mới, thêm giáo viên.
+
+61
+00:05:10,580 --> 00:05:13,720
+Em xin hết. Em cảm ơn thầy và các bạn đã lắng
+nghe.

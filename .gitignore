@@ -11,6 +11,7 @@ node_modules/
 data/
 dist/
 runtime/
+Nop-Do-An/
 
 # Raw unedited voice recording (final edited demo video is tracked)
 demo/Voice.m4a
@@ -18,6 +19,7 @@ demo/Voice.m4a
 /Do_an_cuoi_ky_Trinh_chieu_tuong_tac_AI.pdf
 
 # OS & editor artifacts
+*.lnk
 *.log
 .DS_Store
 Thumbs.db

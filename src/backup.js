@@ -1,4 +1,4 @@
-import { AppError, quizDraft, slideMediaLimit, validateDeck } from './decks.js';
+import { AppError, maxPptxFileBytes, pptxMime, quizDraft, slideMediaLimit, validateDeck } from './decks.js';
 import { mediaType } from './authoring.js';
 
 export const backupLimit = 32 * 1024 * 1024;
@@ -109,10 +109,12 @@ export function classroomBackup({ db, one, all, run, accounts, mediaQuota = slid
             const sizeIndex = names.indexOf('size');
             const ownerKey = row.owner_id ?? '__null__';
             const image = values[dataIndex];
-            const type = image && mediaType(image);
+            const source = row.mime === pptxMime;
+            const sizeLimit = source ? maxPptxFileBytes : 5_000_000;
+            const valid = source ? image?.subarray(0, 4).equals(Buffer.from('504b0304', 'hex')) : image && mediaType(image) === row.mime;
             const nextBytes = (restoredByOwner.get(ownerKey) ?? 0) + (image?.length ?? 0);
             restoredByOwner.set(ownerKey, nextBytes);
-            if (!type || image.length > 5_000_000 || nextBytes > mediaQuota || type !== row.mime) throw new Error('Invalid image');
+            if (!valid || image.length > sizeLimit || nextBytes > mediaQuota) throw new Error('Invalid media');
             if (sizeIndex !== -1) values[sizeIndex] = image.length;
             if (writeMediaFile && writeMediaFile(row.id, image)) {
               writtenFiles.push(row.id);
@@ -121,6 +123,12 @@ export function classroomBackup({ db, one, all, run, accounts, mediaQuota = slid
           }
           insert.run(...values);
         }
+      }
+      if (one(`SELECT 1 FROM decks AS deck
+        WHERE json_extract(deck.document, '$.pptxSource.id') IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM slide_media AS media
+          WHERE media.id = json_extract(deck.document, '$.pptxSource.id') AND media.owner_id IS deck.owner_id AND media.mime = ?)`, pptxMime)) {
+        throw new Error('Missing original PowerPoint');
       }
       for (const { key, value } of snapshot.preferences ?? []) {
         const id = typeof key === 'string' && key.match(/^ai-preferences:([0-9a-f-]{36})$/i)?.[1];

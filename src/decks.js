@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
+export const pptxMime = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+export const maxPptxFileBytes = 24 * 1024 * 1024;
 export const slideMediaLimit = 18 * 1024 * 1024;
 
 export class AppError extends Error {
@@ -94,6 +96,18 @@ export function quizDraft(data, sourceIds, { requireSources = true } = {}) {
   };
 }
 
+function pptxEdits(value) {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.length > 1000 || value.some(edit =>
+    !Array.isArray(edit) || edit.length !== 2 || !Number.isSafeInteger(edit[0]) || edit[0] < 0 ||
+    typeof edit[1] !== 'string' || edit[1].length > 4000 || !edit[1].isWellFormed() ||
+    /[\u0000-\u001f\ufffe\uffff]/u.test(edit[1])) ||
+    new Set(value.map(([id]) => id)).size !== value.length) {
+    throw new AppError(400, 'Đoạn chữ PowerPoint không hợp lệ.');
+  }
+  return value;
+}
+
 export function validateDeck(data) {
   if (!Array.isArray(data?.slides) || data.slides.length < 1 || data.slides.length > 40 ||
       data.slides.some((item) => typeof item?.id !== 'string' || !/^[a-zA-Z0-9-]{1,64}$/.test(item.id))) {
@@ -101,7 +115,14 @@ export function validateDeck(data) {
   }
   const ids = new Set(data.slides.map((item) => item.id));
   if (ids.size !== data.slides.length) throw new AppError(400, 'Mã slide bị trùng.');
+  const source = data.pptxSource;
+  if (source !== undefined && (!source || typeof source.id !== 'string' || !/^[0-9a-f-]{36}$/.test(source.id) ||
+    !Array.isArray(source.slideIds) || source.slideIds.length !== data.slides.length ||
+    source.slideIds.some((id, index) => id !== data.slides[index].id))) {
+    throw new AppError(400, 'Danh sách slide phải giữ thứ tự của tệp PowerPoint gốc.');
+  }
   return {
+    ...(source && { pptxSource: { id: source.id, slideIds: [...source.slideIds] } }),
     title: fields(data.title, 160, 'tên bài giảng'),
     slides: data.slides.map((item) => {
       if (!['title', 'content', 'quiz'].includes(item.layout)) throw new AppError(400, 'Mẫu slide không hợp lệ.');
@@ -112,13 +133,18 @@ export function validateDeck(data) {
         const approved = item.quiz.approved === true;
         quiz = { ...quizDraft(item.quiz, sourceIds, { requireSources: approved }), approved };
       }
+      const notes = fields(item.notes, 3000, 'ghi chú', { optional: true });
+      if (source && (!notes.isWellFormed() || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/u.test(notes))) {
+        throw new AppError(400, 'Ghi chú có ký tự không hợp lệ trong PowerPoint.');
+      }
       return {
         id: item.id,
         layout: item.layout,
         title: fields(item.title, 180, 'tiêu đề slide'),
         body: fields(item.body, 3000, 'nội dung slide', { optional: true }),
-        notes: fields(item.notes, 3000, 'ghi chú', { optional: true }),
+        notes,
         quiz,
+        ...(source && item.pptxEdits !== undefined && { pptxEdits: pptxEdits(item.pptxEdits) }),
         ...slideVisuals(item)
       };
     })
